@@ -345,11 +345,11 @@
               </div>
               <h3 class="text-lg font-bold text-white">Examen de Exposiciones · Laboratorio de Hardware</h3>
               <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-violet-500/15 text-violet-300 border border-violet-500/30">
-                45 preguntas · 9 exposiciones
+                50 preguntas · 10 exposiciones
               </span>
             </div>
             <p class="text-sm text-slate-400 leading-relaxed max-w-3xl">
-              Evalúa los contenidos de las presentaciones de clase: <strong class="text-slate-200">WiFi Pineapple Mark VII</strong>, <strong class="text-slate-200">USB Rubber Ducky V3 / BadUSB</strong>, <strong class="text-slate-200">PortaPack H4M + HackRF One</strong>, <strong class="text-slate-200">Flipper Zero</strong> (UART, iButton, Wi-Fi Dev Board, NFC/UID, Sub-GHz e Infrarrojos/TagTinker) y <strong class="text-slate-200">Proxmark3 RDV4</strong> (auditoría RFID LF/HF y Crypto1). Respeta el modo de corrección, penalización y temporizador seleccionados arriba.
+              Evalúa los contenidos de las presentaciones de clase: <strong class="text-slate-200">WiFi Pineapple Mark VII</strong>, <strong class="text-slate-200">USB Rubber Ducky V3 / BadUSB</strong>, <strong class="text-slate-200">PortaPack H4M + HackRF One (Mayhem 2.4)</strong>, <strong class="text-slate-200">Flipper Zero</strong> (UART, iButton, Wi-Fi Dev Board, NFC/UID, Sub-GHz e Infrarrojos/TagTinker) y <strong class="text-slate-200">Proxmark3 RDV4</strong> (auditoría RFID LF/HF). Respeta el modo de corrección, penalización y temporizador seleccionados arriba.
             </p>
           </div>
 
@@ -361,7 +361,7 @@
               </select>
             </div>
             <button id="btnStartExpositionsExam" type="button" class="w-full py-3 px-4 rounded-xl bg-violet-500 hover:bg-violet-400 active:scale-[0.99] text-slate-950 font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-violet-500/20">
-              <span id="btnStartExpositionsExamText">Hacer examen de exposiciones (45)</span>
+              <span id="btnStartExpositionsExamText">Hacer examen de exposiciones (50)</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
               </svg>
@@ -2840,7 +2840,8 @@
         "Exposición 6: Control de Acceso NFC y Riesgo del UID Estático",
         "Exposición 7: Sub-GHz y Código Fijo con Flipper Zero (Práctica 3)",
         "Exposición 8: Infrarrojos, TagTinker (ESL) y BadUSB",
-        "Exposición 9: Auditoría RFID con Proxmark3 (LF y HF)"
+        "Exposición 9: Auditoría RFID con Proxmark3 (LF y HF)",
+        "Exposición 10: HackRF PortaPack Mayhem 2.4 (RF y Laboratorio)"
       ];
 
       const EXPOSITIONS_BANK = [
@@ -3489,6 +3490,77 @@
           ],
           correcta: 0,
           explicacion: "La matriz propone: 2FA/criptografía contra clonación UID, DESFire EV3 (AES + autenticación mutua y claves diversificadas) contra extracción de claves, backend/MAC contra fraude de saldo y PIN/Distance Bounding contra Relay; y asocia en el CP: Art. 197 (dump), 197 bis (sniffing), 197 ter (herramientas/AutoPwn) y Art. 264 (manipulación de valor/wipe)."
+        },
+        /* --- Exposición 10: HackRF PortaPack Mayhem 2.4 (RF y Laboratorio) (5) --- */
+        {
+          id: 646,
+          bloque: "Exposición 10: HackRF PortaPack Mayhem 2.4 (RF y Laboratorio)",
+          dificultad: "facil",
+          pregunta: "¿Qué novedades incorpora el firmware Mayhem 2.4 en PortaPack H2/H4M y qué usos legítimos de análisis del espectro se destacan?",
+          opciones: [
+            "Detección de drones FPV, mejoras de decodificación y TX Safety Limiter; captura pasiva RAW I/Q, telemetría pública (ADS-B, AIS, globos meteorológicos) y auditoría de mandos, TPMS, BLE y blindaje",
+            "Cifrado automático de redes 5G comerciales y reemplazo del estándar WPA3-Enterprise",
+            "Lectura exclusiva de tarjetas de banda magnética sin necesidad de antena",
+            "Eliminación de la ranura microSD para operar únicamente conectado a un servidor RADIUS"
+          ],
+          correcta: "<conceptual_placeholder>",
+          explicacion: "Mayhem 2.4 añade detección FPV, mejoras de decodificación y TX Safety Limiter para análisis pasivo, telemetría abierta y auditoría RF."
+        },
+        {
+          id: 647,
+          bloque: "Exposición 10: HackRF PortaPack Mayhem 2.4 (RF y Laboratorio)",
+          dificultad: "medio",
+          pregunta: "¿Qué marco normativo regula el espectro en España y qué medidas de contención se aplican en el laboratorio controlado con HackRF?",
+          opciones: [
+            "Ley General de Telecomunicaciones y CNAF; contención mediante caja de Faraday, potencias mínimas de emisión y activación del TX Safety Limiter",
+            "Únicamente el reglamento interno del fabricante; emisión a máxima potencia en exteriores",
+            "Solo el RGPD; uso de amplificadores RF al máximo sin aislamiento físico",
+            "El espectro de 1 MHz a 6 GHz es de emisión libre sin restricciones ni límites de potencia"
+          ],
+          correcta: "<conceptual_placeholder>",
+          explicacion: "El espectro es dominio público regulado por la LGTel y el CNAF, exigiendo aislamiento (Faraday), mínima potencia y TX Safety Limiter."
+        },
+        {
+          id: 648,
+          bloque: "Exposición 10: HackRF PortaPack Mayhem 2.4 (RF y Laboratorio)",
+          dificultad: "medio",
+          pregunta: "¿Qué condiciones técnicas de seguridad se siguieron en las demostraciones de radio FM (SDRangel) y simulación GNSS en entorno aislado?",
+          opciones: [
+            "En FM: HackRF en modo USB, SDRangel en WFM con amplificador RF desactivado y ganancia contenida; en GNSS: entorno aislado con móvil en modo avión, GPSTest y mapas offline",
+            "En FM: transmisión comercial de alta potencia; en GNSS: uso de redes celulares 5G activas sin aislamiento",
+            "En ambas prácticas se desactivó el aislamiento para comprobar el alcance sobre dispositivos vecinos",
+            "Se emplearon únicamente señales infrarrojas y conexión Wi-Fi abierta a Internet"
+          ],
+          correcta: "<conceptual_placeholder>",
+          explicacion: "Ambas demostraciones limitan la radiación al entorno controlado mediante ganancia contenida sin amplificador RF y un terminal aislado en modo avión."
+        },
+        {
+          id: 649,
+          bloque: "Exposición 10: HackRF PortaPack Mayhem 2.4 (RF y Laboratorio)",
+          dificultad: "dificil",
+          pregunta: "¿Cómo se estructura la trama de un mando de código evolutivo y qué función cumplen las ventanas de sincronización?",
+          opciones: [
+            "Combina una parte fija asociada al número de serie con una parte variable cifrada; las ventanas toleran desajustes limitados del contador y pueden exigir pulsaciones consecutivas",
+            "Transmite únicamente el número de serie en claro repetido en cada pulsación",
+            "Permite reutilizar indefinidamente cualquier código anterior aunque el receptor haya avanzado su contador",
+            "Elimina la parte cifrada para reducir el consumo energético del mando"
+          ],
+          correcta: "<conceptual_placeholder>",
+          explicacion: "El código evolutivo invalida tramas usadas al avanzar el contador y usa ventanas de sincronización para gestionar desajustes acotados."
+        },
+        {
+          id: 650,
+          bloque: "Exposición 10: HackRF PortaPack Mayhem 2.4 (RF y Laboratorio)",
+          dificultad: "facil",
+          pregunta: "¿Qué riesgos críticos de capa física y qué evolución defensiva concluye la exposición sobre radiofrecuencia?",
+          opciones: [
+            "Repetición sub-GHz, suplantación GPS/ADS-B/AIS, jamming y spam BLE/POCSAG; la defensa requiere autenticación criptográfica, cifrado bidireccional y monitorización del espectro",
+            "Solo afectan a redes cableadas Ethernet; basta con ocultar el identificador de la señal",
+            "El cifrado unidireccional sin autenticación impide completamente la suplantación de señales",
+            "La capa física RF es inmune a la suplantación y no requiere monitorización"
+          ],
+          correcta: "<conceptual_placeholder>",
+          explicacion: "Los protocolos RF sin autenticación son vulnerables a suplantación e interferencia, requiriendo cifrado bidireccional y vigilancia del espectro."
         }
       ];
 
