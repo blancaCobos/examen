@@ -2972,3 +2972,980 @@
         const msgEl = document.getElementById('modalMessage');
         const confirmBtn = document.getElementById('modalConfirmBtn');
         const cancelBtn = document.getElementById('modalCancelBtn');
+
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        confirmBtn.textContent = confirmText;
+        cancelBtn.textContent = cancelText;
+        cancelBtn.classList.toggle('hidden', Boolean(hideCancel));
+
+        const toneClasses = {
+          cyan: 'bg-cyan-500 hover:bg-cyan-400 text-slate-950',
+          rose: 'bg-rose-500 hover:bg-rose-400 text-white',
+          emerald: 'bg-emerald-500 hover:bg-emerald-400 text-slate-950',
+          amber: 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+        };
+        confirmBtn.className = `px-4 py-2 rounded-xl font-bold text-sm transition-colors ${toneClasses[tone] || toneClasses.cyan}`;
+
+        modalConfirmCallback = onConfirm;
+        modal.classList.remove('hidden');
+      }
+
+      function hideModal() {
+        document.getElementById('customModal').classList.add('hidden');
+        modalConfirmCallback = null;
+      }
+
+      /* ===================================================================
+         5. NAVEGACIÓN ENTRE VISTAS
+         =================================================================== */
+
+      function switchView(viewName) {
+        currentView = viewName;
+        document.getElementById('viewHome').classList.toggle('hidden', viewName !== 'home');
+        document.getElementById('viewExam').classList.toggle('hidden', viewName !== 'exam');
+        document.getElementById('viewResults').classList.toggle('hidden', viewName !== 'results');
+
+        const exitBtn = document.getElementById('btnExitToHome');
+        if (viewName === 'home') {
+          exitBtn.classList.add('hidden');
+          exitBtn.classList.remove('inline-flex');
+        } else {
+          exitBtn.classList.remove('hidden');
+          exitBtn.classList.add('inline-flex');
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function requestReturnHome() {
+        if (currentView === 'exam' && examState.active) {
+          showModal({
+            title: '¿Abandonar el examen en curso?',
+            message: 'Si vuelves al inicio ahora, perderás el progreso de este intento sin guardarlo en el historial.',
+            confirmText: 'Sí, salir',
+            cancelText: 'Seguir con el examen',
+            tone: 'rose',
+            onConfirm: () => {
+              stopExamTimer();
+              examState.active = false;
+              renderHomeDashboard();
+              switchView('home');
+            }
+          });
+        } else {
+          renderHomeDashboard();
+          switchView('home');
+        }
+      }
+
+      /* ===================================================================
+         6. RENDERIZADO DEL PANEL DE INICIO
+         =================================================================== */
+
+      function populateBlockSelector() {
+        const select = document.getElementById('blockSelector');
+        const previousValue = select.value;
+        const activeDiff = persistentState.config.difficulty;
+        const diffLabel = DIFFICULTY_META[activeDiff].label;
+
+        select.innerHTML = '';
+        BLOCK_ORDER.forEach(blockName => {
+          const count = QUESTION_BANK.filter(q => q.bloque === blockName && q.dificultad === activeDiff).length;
+          const option = document.createElement('option');
+          option.value = blockName;
+          option.textContent = `${blockName} (${count} preguntas · ${diffLabel})`;
+          select.appendChild(option);
+        });
+
+        if (BLOCK_ORDER.includes(previousValue)) {
+          select.value = previousValue;
+        }
+      }
+
+      function renderConfigButtons() {
+        document.querySelectorAll('.config-btn').forEach(btn => {
+          const key = btn.dataset.config;
+          const val = btn.dataset.value;
+          const isActive = persistentState.config[key] === val;
+          const dot = btn.querySelector('.config-dot');
+
+          if (isActive) {
+            btn.classList.add('bg-cyan-500/15', 'border-cyan-500/60', 'text-cyan-200');
+            btn.classList.remove('bg-slate-950', 'border-slate-800', 'text-slate-400', 'hover:border-slate-700');
+            if (dot) {
+              dot.classList.add('bg-cyan-400');
+              dot.classList.remove('bg-slate-700');
+            }
+          } else {
+            btn.classList.remove('bg-cyan-500/15', 'border-cyan-500/60', 'text-cyan-200');
+            btn.classList.add('bg-slate-950', 'border-slate-800', 'text-slate-400', 'hover:border-slate-700');
+            if (dot) {
+              dot.classList.remove('bg-cyan-400');
+              dot.classList.add('bg-slate-700');
+            }
+          }
+        });
+      }
+
+      function renderHistory() {
+        const container = document.getElementById('historyContainer');
+        if (!persistentState.history.length) {
+          container.innerHTML = `
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800/80 p-5 text-center text-sm text-slate-500">
+              Todavía no has completado ningún examen. Cuando finalices un simulacro aparecerá aquí tu evolución.
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = persistentState.history.slice(0, 8).map(item => {
+          const passed = item.score >= 5;
+          const badgeClass = passed
+            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+            : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+
+          return `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-950/80 border border-slate-800/90 rounded-xl px-4 py-3">
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-200 truncate">${escapeHTML(item.modeLabel)}</p>
+                <p class="text-xs text-slate-500">${escapeHTML(item.date)} · ${item.correct} aciertos · ${item.incorrect} fallos · ${item.blank} en blanco</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2.5 py-1 rounded-lg border text-xs font-bold tabular-nums ${badgeClass}">
+                  ${Number(item.score).toFixed(2)} / 10
+                </span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderHomeDashboard() {
+        // Total exámenes y nota media
+        const totalExams = persistentState.history.length;
+        document.getElementById('statTotalExams').textContent = totalExams;
+
+        if (totalExams > 0) {
+          const avg = persistentState.history.reduce((sum, h) => sum + Number(h.score || 0), 0) / totalExams;
+          document.getElementById('statAvgScore').textContent = avg.toFixed(2);
+        } else {
+          document.getElementById('statAvgScore').textContent = '—';
+        }
+
+        // Errores pendientes
+        const pendingErrors = persistentState.errorIds.length;
+        document.getElementById('statPendingErrors').textContent = pendingErrors;
+
+        // Preguntas dominadas
+        const masteredCount = persistentState.masteredIds.length;
+        document.getElementById('statMastered').textContent = masteredCount;
+        const pctMastered = Math.round((masteredCount / QUESTION_BANK.length) * 100);
+        document.getElementById('statMasteredBar').style.width = `${pctMastered}%`;
+
+        // Actualizar etiquetas dinámicas de dificultad en botones de inicio y selector de bloque
+        const diffLabel = DIFFICULTY_META[persistentState.config.difficulty].label;
+        const fullExamBtnText = document.getElementById('btnStartFullExamText');
+        if (fullExamBtnText) {
+          fullExamBtnText.textContent = `Comenzar examen (50 · ${diffLabel})`;
+        }
+        const blockExamBtnText = document.getElementById('btnStartBlockExamText');
+        if (blockExamBtnText) {
+          blockExamBtnText.textContent = `Practicar bloque (${diffLabel})`;
+        }
+        populateBlockSelector();
+
+        // Tarjeta de errores cometidos
+        const errBadge = document.getElementById('errorsCardBadge');
+        const errBtnText = document.getElementById('btnStartErrorsText');
+        const clearPoolBtn = document.getElementById('btnClearErrorPool');
+
+        if (pendingErrors > 0) {
+          errBadge.textContent = `${pendingErrors} ${pendingErrors === 1 ? 'pendiente' : 'pendientes'}`;
+          errBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+          errBtnText.textContent = `Repasar errores (${Math.min(50, pendingErrors)})`;
+          clearPoolBtn.classList.remove('hidden');
+        } else {
+          errBadge.textContent = '0 pendientes';
+          errBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700';
+          errBtnText.textContent = 'Sin errores pendientes';
+          clearPoolBtn.classList.add('hidden');
+        }
+
+        renderConfigButtons();
+        renderHistory();
+      }
+
+      /* ===================================================================
+         7. MOTOR DEL EXAMEN
+         =================================================================== */
+
+      function stopExamTimer() {
+        if (examState.timerInterval) {
+          clearInterval(examState.timerInterval);
+          examState.timerInterval = null;
+        }
+      }
+
+      function updateTimerUI() {
+        const badge = document.getElementById('examTimerBadge');
+        const text = document.getElementById('examTimerText');
+
+        if (examState.configSnapshot.timer === '50') {
+          text.textContent = formatSeconds(examState.remainingSeconds);
+          if (examState.remainingSeconds <= 300) {
+            badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-bold text-rose-300 tabular-nums';
+          } else {
+            badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-200 tabular-nums';
+          }
+        } else {
+          text.textContent = formatSeconds(examState.elapsedSeconds);
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-200 tabular-nums';
+        }
+      }
+
+      function startExamTimer() {
+        stopExamTimer();
+        examState.elapsedSeconds = 0;
+        examState.remainingSeconds = examState.configSnapshot.timer === '50' ? 50 * 60 : 0;
+        updateTimerUI();
+
+        examState.timerInterval = setInterval(() => {
+          if (!examState.active) return;
+          examState.elapsedSeconds += 1;
+
+          if (examState.configSnapshot.timer === '50') {
+            examState.remainingSeconds -= 1;
+            updateTimerUI();
+            if (examState.remainingSeconds <= 0) {
+              stopExamTimer();
+              finalizeExam(true);
+            }
+          } else {
+            updateTimerUI();
+          }
+        }, 1000);
+      }
+
+      function startExam(mode, blockName = null) {
+        let sourceQuestions = [];
+        let modeLabel = '';
+        const activeDiff = persistentState.config.difficulty;
+        const diffLabel = DIFFICULTY_META[activeDiff].label;
+
+        if (mode === 'full') {
+          const levelPool = QUESTION_BANK.filter(q => q.dificultad === activeDiff);
+          sourceQuestions = shuffleArray(levelPool).slice(0, 50);
+          modeLabel = `Examen Tipo Test (50 · Nivel ${diffLabel})`;
+        } else if (mode === 'errors') {
+          const errorPool = QUESTION_BANK.filter(q => persistentState.errorIds.includes(q.id));
+          if (errorPool.length === 0) {
+            showModal({
+              title: 'Sin errores pendientes',
+              message: '¡Enhorabuena! Actualmente no tienes ninguna pregunta fallada en tu bolsa de errores. Realiza un examen general o por bloques para seguir practicando.',
+              confirmText: 'Entendido',
+              hideCancel: true,
+              tone: 'cyan'
+            });
+            return;
+          }
+          sourceQuestions = shuffleArray(errorPool).slice(0, 50);
+          modeLabel = `Repaso de Errores (${sourceQuestions.length} ${sourceQuestions.length === 1 ? 'pregunta' : 'preguntas'})`;
+        } else if (mode === 'block') {
+          const targetBlock = blockName || document.getElementById('blockSelector').value;
+          const blockPool = QUESTION_BANK.filter(q => q.bloque === targetBlock && q.dificultad === activeDiff);
+          sourceQuestions = shuffleArray(blockPool);
+          modeLabel = `${targetBlock} (${diffLabel})`;
+        }
+
+        if (!sourceQuestions.length) {
+          showModal({
+            title: 'Sin preguntas disponibles',
+            message: 'No se encontraron preguntas para la combinación seleccionada.',
+            confirmText: 'Aceptar',
+            hideCancel: true,
+            tone: 'amber'
+          });
+          return;
+        }
+
+        examState = {
+          active: true,
+          mode,
+          blockName: mode === 'block' ? (blockName || document.getElementById('blockSelector').value) : null,
+          modeLabel,
+          questions: sourceQuestions.map(prepareQuestionInstance),
+          answers: new Array(sourceQuestions.length).fill(null),
+          flagged: new Array(sourceQuestions.length).fill(false),
+          locked: new Array(sourceQuestions.length).fill(false),
+          currentIndex: 0,
+          configSnapshot: { ...persistentState.config },
+          startedAt: Date.now(),
+          elapsedSeconds: 0,
+          remainingSeconds: persistentState.config.timer === '50' ? 50 * 60 : 0,
+          timerInterval: null
+        };
+
+        document.getElementById('examModeTitle').textContent = examState.modeLabel;
+        renderExamConfigSummary();
+        renderCurrentQuestion();
+        renderQuestionMap();
+        switchView('exam');
+        startExamTimer();
+      }
+
+      function renderExamConfigSummary() {
+        const cfg = examState.configSnapshot;
+        const diffTxt = examState.mode === 'errors'
+          ? 'Mixta (errores guardados)'
+          : DIFFICULTY_META[cfg.difficulty].label;
+        const corrTxt = cfg.correction === 'immediate' ? 'Corrección inmediata (Estudio)' : 'Al finalizar (Modo Real)';
+        const penTxt = cfg.penalty === 'third' ? 'Resta 1/3 (-0.33)' : 'Sin penalización';
+        const timeTxt = cfg.timer === '50' ? '50 minutos' : 'Sin límite';
+
+        document.getElementById('examActiveConfigInfo').innerHTML = `
+          <div class="flex justify-between"><span>Dificultad:</span><strong class="text-slate-200">${diffTxt}</strong></div>
+          <div class="flex justify-between"><span>Corrección:</span><strong class="text-slate-200">${corrTxt}</strong></div>
+          <div class="flex justify-between"><span>Penalización:</span><strong class="text-slate-200">${penTxt}</strong></div>
+          <div class="flex justify-between"><span>Tiempo:</span><strong class="text-slate-200">${timeTxt}</strong></div>
+        `;
+      }
+
+      function renderCurrentQuestion() {
+        const idx = examState.currentIndex;
+        const total = examState.questions.length;
+        const q = examState.questions[idx];
+        const selected = examState.answers[idx];
+        const isImmediate = examState.configSnapshot.correction === 'immediate';
+        const isLocked = examState.locked[idx];
+
+        // Barra de progreso
+        document.getElementById('examProgressText').textContent = `Pregunta ${idx + 1} de ${total}`;
+        document.getElementById('examProgressBar').style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
+
+        // Cabecera de pregunta
+        document.getElementById('questionNumberPill').textContent = `Pregunta #${idx + 1}`;
+        document.getElementById('questionBlockPill').textContent = q.bloque;
+        const diffMeta = DIFFICULTY_META[q.dificultad] || DIFFICULTY_META.medio;
+        const diffPill = document.getElementById('questionDifficultyPill');
+        diffPill.textContent = diffMeta.label;
+        diffPill.className = `px-2.5 py-1 rounded-lg border text-xs font-semibold ${diffMeta.pillClass}`;
+        document.getElementById('questionText').textContent = q.pregunta;
+
+        // Botón Marcar dudosa
+        const flagBtn = document.getElementById('btnToggleFlag');
+        const flagTxt = document.getElementById('btnToggleFlagText');
+        if (examState.flagged[idx]) {
+          flagBtn.className = 'px-3 py-1.5 rounded-xl border bg-amber-500/15 border-amber-500/40 text-amber-300 text-xs font-semibold transition-all flex items-center gap-1.5';
+          flagTxt.textContent = 'Marcada dudosa';
+        } else {
+          flagBtn.className = 'px-3 py-1.5 rounded-xl border bg-slate-950 border-slate-700 hover:border-amber-500/40 text-slate-400 hover:text-amber-300 text-xs font-semibold transition-all flex items-center gap-1.5';
+          flagTxt.textContent = 'Marcar dudosa';
+        }
+
+        // Opciones A/B/C/D
+        const optionsContainer = document.getElementById('optionsContainer');
+        optionsContainer.innerHTML = '';
+
+        q.opciones.forEach((optText, optIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = isImmediate && isLocked;
+
+          let btnClasses = 'w-full text-left p-4 rounded-xl border transition-all flex items-start gap-3.5 group ';
+          let letterClasses = 'w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 border ';
+
+          if (isImmediate && isLocked) {
+            if (optIdx === q.correcta) {
+              btnClasses += 'bg-emerald-500/15 border-emerald-500/60 text-emerald-100';
+              letterClasses += 'bg-emerald-500 text-slate-950 border-emerald-400';
+            } else if (optIdx === selected && selected !== q.correcta) {
+              btnClasses += 'bg-rose-500/15 border-rose-500/60 text-rose-100';
+              letterClasses += 'bg-rose-500 text-white border-rose-400';
+            } else {
+              btnClasses += 'bg-slate-950/50 border-slate-800/80 text-slate-500';
+              letterClasses += 'bg-slate-900 text-slate-500 border-slate-800';
+            }
+          } else if (selected === optIdx) {
+            btnClasses += 'bg-cyan-500/15 border-cyan-400 text-white shadow-sm shadow-cyan-500/10';
+            letterClasses += 'bg-cyan-400 text-slate-950 border-cyan-300';
+          } else {
+            btnClasses += 'bg-slate-950/70 hover:bg-slate-800/80 border-slate-800 hover:border-slate-600 text-slate-200';
+            letterClasses += 'bg-slate-900 text-slate-400 border-slate-700 group-hover:border-cyan-500/50 group-hover:text-cyan-300';
+          }
+
+          btn.className = btnClasses;
+          btn.innerHTML = `
+            <span class="${letterClasses}">${OPTION_LETTERS[optIdx]}</span>
+            <span class="text-sm sm:text-base leading-relaxed">${escapeHTML(optText)}</span>
+          `;
+
+          btn.addEventListener('click', () => selectOption(optIdx));
+          optionsContainer.appendChild(btn);
+        });
+
+        // Feedback inmediato (Modo Estudio)
+        const feedbackBox = document.getElementById('immediateFeedbackBox');
+        const feedbackTitle = document.getElementById('immediateFeedbackTitle');
+        const feedbackText = document.getElementById('immediateFeedbackText');
+
+        if (isImmediate && isLocked && selected !== null) {
+          const isCorrect = selected === q.correcta;
+          feedbackBox.classList.remove('hidden');
+          if (isCorrect) {
+            feedbackBox.className = 'rounded-xl border bg-emerald-500/10 border-emerald-500/30 p-4 text-sm leading-relaxed';
+            feedbackTitle.className = 'font-bold text-emerald-300 mb-1';
+            feedbackTitle.textContent = '¡Respuesta correcta!';
+          } else {
+            feedbackBox.className = 'rounded-xl border bg-rose-500/10 border-rose-500/30 p-4 text-sm leading-relaxed';
+            feedbackTitle.className = 'font-bold text-rose-300 mb-1';
+            feedbackTitle.textContent = `Incorrecta · La opción correcta es la ${OPTION_LETTERS[q.correcta]}`;
+          }
+          feedbackText.textContent = q.explicacion;
+        } else {
+          feedbackBox.classList.add('hidden');
+        }
+
+        // Botones de navegación
+        document.getElementById('btnPrevQuestion').disabled = idx === 0;
+        document.getElementById('btnClearAnswer').disabled = selected === null || (isImmediate && isLocked);
+
+        const nextBtnText = document.getElementById('btnNextQuestionText');
+        nextBtnText.textContent = idx === total - 1 ? 'Finalizar' : 'Siguiente';
+      }
+
+      function renderQuestionMap() {
+        const grid = document.getElementById('questionMapGrid');
+        const total = examState.questions.length;
+        const answeredCount = examState.answers.filter(a => a !== null).length;
+        const isImmediate = examState.configSnapshot.correction === 'immediate';
+
+        document.getElementById('examAnsweredCounter').textContent = `${answeredCount} / ${total} respondidas`;
+        grid.innerHTML = '';
+
+        examState.questions.forEach((q, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = idx + 1;
+
+          const ans = examState.answers[idx];
+          const isCurrent = idx === examState.currentIndex;
+          const isFlagged = examState.flagged[idx];
+          const isLocked = examState.locked[idx];
+
+          let cls = 'h-9 rounded-lg text-xs font-bold border transition-all relative flex items-center justify-center ';
+
+          if (isImmediate && isLocked && ans !== null) {
+            if (ans === q.correcta) {
+              cls += 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 ';
+            } else {
+              cls += 'bg-rose-500/20 border-rose-500/50 text-rose-300 ';
+            }
+          } else if (isFlagged) {
+            cls += 'bg-amber-500/20 border-amber-400/70 text-amber-200 ';
+          } else if (ans !== null) {
+            cls += 'bg-cyan-500/25 border-cyan-500/60 text-cyan-200 ';
+          } else {
+            cls += 'bg-slate-800/80 border-slate-700 text-slate-400 hover:border-slate-500 ';
+          }
+
+          if (isCurrent) {
+            cls += 'ring-2 ring-cyan-400 ring-offset-2 ring-offset-slate-900 ';
+          }
+
+          btn.className = cls;
+          btn.addEventListener('click', () => {
+            examState.currentIndex = idx;
+            renderCurrentQuestion();
+            renderQuestionMap();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function selectOption(optIdx) {
+        if (!examState.active) return;
+        const idx = examState.currentIndex;
+        const isImmediate = examState.configSnapshot.correction === 'immediate';
+
+        if (isImmediate && examState.locked[idx]) return;
+
+        examState.answers[idx] = optIdx;
+        if (isImmediate) {
+          examState.locked[idx] = true;
+        }
+
+        renderCurrentQuestion();
+        renderQuestionMap();
+      }
+
+      function clearCurrentAnswer() {
+        if (!examState.active) return;
+        const idx = examState.currentIndex;
+        if (examState.configSnapshot.correction === 'immediate' && examState.locked[idx]) return;
+
+        examState.answers[idx] = null;
+        renderCurrentQuestion();
+        renderQuestionMap();
+      }
+
+      function toggleCurrentFlag() {
+        if (!examState.active) return;
+        const idx = examState.currentIndex;
+        examState.flagged[idx] = !examState.flagged[idx];
+        renderCurrentQuestion();
+        renderQuestionMap();
+      }
+
+      function promptFinishExam() {
+        if (!examState.active) return;
+        const unanswered = examState.answers.filter(a => a === null).length;
+        const extraMsg = unanswered > 0
+          ? `Tienes ${unanswered} ${unanswered === 1 ? 'pregunta' : 'preguntas'} sin responder. ¿Deseas finalizar y corregir el examen ahora?`
+          : 'Has respondido todas las preguntas. ¿Deseas finalizar y ver tus resultados?';
+
+        showModal({
+          title: 'Finalizar examen',
+          message: extraMsg,
+          confirmText: 'Corregir examen',
+          cancelText: 'Seguir revisando',
+          tone: 'emerald',
+          onConfirm: () => finalizeExam(false)
+        });
+      }
+
+      function finalizeExam(autoByTimeout = false) {
+        if (!examState.active) return;
+        stopExamTimer();
+        examState.active = false;
+
+        const total = examState.questions.length;
+        let correct = 0;
+        let incorrect = 0;
+        let blank = 0;
+        let resolvedErrorsCount = 0;
+
+        const blockStats = {};
+        const items = [];
+
+        examState.questions.forEach((q, idx) => {
+          const selected = examState.answers[idx];
+          let status = 'blank';
+
+          if (!blockStats[q.bloque]) {
+            blockStats[q.bloque] = { total: 0, correct: 0 };
+          }
+          blockStats[q.bloque].total += 1;
+
+          if (selected === null) {
+            blank += 1;
+            status = 'blank';
+          } else if (selected === q.correcta) {
+            correct += 1;
+            blockStats[q.bloque].correct += 1;
+            status = 'correct';
+
+            // Si estaba en la bolsa de errores, se elimina automáticamente
+            const errIdx = persistentState.errorIds.indexOf(q.id);
+            if (errIdx !== -1) {
+              persistentState.errorIds.splice(errIdx, 1);
+              resolvedErrorsCount += 1;
+            }
+            if (!persistentState.masteredIds.includes(q.id)) {
+              persistentState.masteredIds.push(q.id);
+            }
+          } else {
+            incorrect += 1;
+            status = 'incorrect';
+
+            if (!persistentState.errorIds.includes(q.id)) {
+              persistentState.errorIds.push(q.id);
+            }
+          }
+
+          items.push({
+            index: idx + 1,
+            question: q,
+            selected,
+            status,
+            flagged: examState.flagged[idx]
+          });
+        });
+
+        const penaltyActive = examState.configSnapshot.penalty === 'third';
+        const rawPoints = penaltyActive
+          ? Math.max(0, correct - incorrect / 3)
+          : correct;
+        const score = total > 0 ? (rawPoints / total) * 10 : 0;
+
+        const now = new Date();
+        const dateLabel = now.toLocaleString('es-ES', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        // Guardar en historial
+        persistentState.history.unshift({
+          date: dateLabel,
+          mode: examState.mode,
+          modeLabel: examState.modeLabel,
+          score: Number(score.toFixed(2)),
+          correct,
+          incorrect,
+          blank,
+          total
+        });
+        persistentState.history = persistentState.history.slice(0, 30);
+        savePersistentState();
+
+        lastResults = {
+          mode: examState.mode,
+          blockName: examState.blockName,
+          modeLabel: examState.modeLabel,
+          score,
+          correct,
+          incorrect,
+          blank,
+          total,
+          resolvedErrorsCount,
+          elapsedSeconds: examState.elapsedSeconds,
+          autoByTimeout,
+          penaltyActive,
+          blockStats,
+          items
+        };
+
+        activeReviewFilter = 'all';
+        renderResultsView();
+        switchView('results');
+      }
+
+      /* ===================================================================
+         8. RENDERIZADO DE RESULTADOS Y REVISIÓN
+         =================================================================== */
+
+      function renderResultsView() {
+        if (!lastResults) return;
+        const r = lastResults;
+        const passed = r.score >= 5;
+
+        const passBadge = document.getElementById('resultsPassBadge');
+        passBadge.textContent = passed ? 'Aprobado' : 'Suspenso';
+        passBadge.className = passed
+          ? 'px-3 py-1 rounded-full text-xs font-bold border bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          : 'px-3 py-1 rounded-full text-xs font-bold border bg-rose-500/15 text-rose-300 border-rose-500/30';
+
+        document.getElementById('resultsModeLabel').textContent = r.modeLabel;
+
+        const timeoutNote = r.autoByTimeout ? ' · Finalizado automáticamente al agotarse el tiempo' : '';
+        const penaltyNote = r.penaltyActive ? ' · Penalización -0.33 aplicada' : ' · Sin penalización';
+        document.getElementById('resultsSubtitle').textContent =
+          `Tiempo empleado: ${formatSeconds(r.elapsedSeconds)}${penaltyNote}${timeoutNote}`;
+
+        const scoreEl = document.getElementById('resultsScoreValue');
+        scoreEl.textContent = r.score.toFixed(2);
+        scoreEl.className = `text-4xl sm:text-5xl font-extrabold tabular-nums ${passed ? 'text-emerald-400' : 'text-rose-400'}`;
+
+        document.getElementById('resultsCorrectCount').textContent = r.correct;
+        document.getElementById('resultsIncorrectCount').textContent = r.incorrect;
+        document.getElementById('resultsBlankCount').textContent = r.blank;
+        document.getElementById('resultsResolvedErrorsCount').textContent = r.resolvedErrorsCount;
+
+        // Botón para repasar errores si quedan pendientes
+        const practiceErrBtn = document.getElementById('btnResultsPracticeErrors');
+        if (persistentState.errorIds.length > 0) {
+          practiceErrBtn.classList.remove('hidden');
+          practiceErrBtn.textContent = `Repasar errores pendientes (${persistentState.errorIds.length})`;
+        } else {
+          practiceErrBtn.classList.add('hidden');
+        }
+
+        // Desglose por bloque
+        const breakdownEl = document.getElementById('resultsBlockBreakdown');
+        const presentBlocks = BLOCK_ORDER.filter(b => r.blockStats[b]);
+        breakdownEl.innerHTML = presentBlocks.map(blockName => {
+          const st = r.blockStats[blockName];
+          const pct = Math.round((st.correct / st.total) * 100);
+          const barColor = pct >= 70 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500';
+
+          return `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                <span class="font-medium text-slate-200">${escapeHTML(blockName)}</span>
+                <span class="font-bold text-slate-300 shrink-0">${st.correct}/${st.total} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        renderReviewFilterButtons();
+        renderReviewList();
+      }
+
+      function renderReviewFilterButtons() {
+        document.querySelectorAll('.review-filter-btn').forEach(btn => {
+          const isActive = btn.dataset.filter === activeReviewFilter;
+          if (isActive) {
+            btn.className = 'review-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors bg-cyan-500/15 border-cyan-500/50 text-cyan-200';
+          } else {
+            btn.className = 'review-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200';
+          }
+        });
+      }
+
+      function renderReviewList() {
+        if (!lastResults) return;
+        const listEl = document.getElementById('resultsReviewList');
+
+        const filtered = lastResults.items.filter(item => {
+          if (activeReviewFilter === 'all') return true;
+          if (activeReviewFilter === 'flagged') return item.flagged;
+          return item.status === activeReviewFilter;
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML = `
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-sm text-slate-400">
+              No hay preguntas que coincidan con el filtro seleccionado.
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(item => {
+          const q = item.question;
+          let borderAccent = 'border-slate-800';
+          let statusBadge = '<span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">En blanco</span>';
+
+          if (item.status === 'correct') {
+            borderAccent = 'border-emerald-500/30';
+            statusBadge = '<span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Acertada</span>';
+          } else if (item.status === 'incorrect') {
+            borderAccent = 'border-rose-500/30';
+            statusBadge = '<span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">Fallada</span>';
+          }
+
+          const flagBadge = item.flagged
+            ? '<span class="px-2 py-0.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Dudosa</span>'
+            : '';
+
+          const diffMeta = DIFFICULTY_META[q.dificultad] || DIFFICULTY_META.medio;
+          const diffBadge = `<span class="px-2 py-0.5 rounded-md border text-xs font-semibold ${diffMeta.pillClass}">${diffMeta.label}</span>`;
+
+          const optionsHtml = q.opciones.map((optText, optIdx) => {
+            const isCorrect = optIdx === q.correcta;
+            const isUserChoice = optIdx === item.selected;
+
+            let optCls = 'p-3 rounded-xl border text-xs sm:text-sm flex items-start gap-2.5 ';
+            let tag = '';
+
+            if (isCorrect) {
+              optCls += 'bg-emerald-500/10 border-emerald-500/40 text-emerald-100';
+              tag = '<span class="ml-auto text-[11px] font-bold text-emerald-300 shrink-0">Correcta</span>';
+            } else if (isUserChoice && !isCorrect) {
+              optCls += 'bg-rose-500/10 border-rose-500/40 text-rose-100';
+              tag = '<span class="ml-auto text-[11px] font-bold text-rose-300 shrink-0">Tu respuesta</span>';
+            } else {
+              optCls += 'bg-slate-950/60 border-slate-800/80 text-slate-400';
+            }
+
+            return `
+              <div class="${optCls}">
+                <span class="font-bold shrink-0">${OPTION_LETTERS[optIdx]}.</span>
+                <span>${escapeHTML(optText)}</span>
+                ${tag}
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <article class="bg-slate-900 border ${borderAccent} rounded-2xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold text-cyan-400">Pregunta #${item.index}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">${escapeHTML(q.bloque)}</span>
+                  ${diffBadge}
+                  ${flagBadge}
+                </div>
+                ${statusBadge}
+              </div>
+
+              <h4 class="text-sm sm:text-base font-bold text-white leading-snug">
+                ${escapeHTML(q.pregunta)}
+              </h4>
+
+              <div class="space-y-2">
+                ${optionsHtml}
+              </div>
+
+              <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <span class="font-bold text-cyan-400">Explicación: </span>${escapeHTML(q.explicacion)}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      /* ===================================================================
+         9. EVENTOS E INICIALIZACIÓN
+         =================================================================== */
+
+      function bindEvents() {
+        // Navegación cabecera
+        document.getElementById('btnHeaderHome').addEventListener('click', requestReturnHome);
+        document.getElementById('btnExitToHome').addEventListener('click', requestReturnHome);
+
+        // Botones de configuración rápida
+        document.querySelectorAll('.config-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.config;
+            const val = btn.dataset.value;
+            persistentState.config[key] = val;
+            savePersistentState();
+            renderHomeDashboard();
+          });
+        });
+
+        // Iniciar exámenes desde el panel de inicio
+        document.getElementById('btnStartFullExam').addEventListener('click', () => startExam('full'));
+        document.getElementById('btnStartErrorsExam').addEventListener('click', () => startExam('errors'));
+        document.getElementById('btnStartBlockExam').addEventListener('click', () => startExam('block'));
+
+        // Vaciar bolsa de errores
+        document.getElementById('btnClearErrorPool').addEventListener('click', () => {
+          showModal({
+            title: 'Vaciar bolsa de errores',
+            message: '¿Seguro que deseas eliminar todas las preguntas pendientes de tu bolsa de errores?',
+            confirmText: 'Vaciar bolsa',
+            tone: 'rose',
+            onConfirm: () => {
+              persistentState.errorIds = [];
+              savePersistentState();
+              renderHomeDashboard();
+            }
+          });
+        });
+
+        // Reiniciar todo el progreso
+        document.getElementById('btnResetAllProgress').addEventListener('click', () => {
+          showModal({
+            title: 'Reiniciar todo el progreso',
+            message: 'Se borrarán el historial de exámenes, las preguntas dominadas y la bolsa de errores acumulados. ¿Deseas continuar?',
+            confirmText: 'Sí, reiniciar todo',
+            tone: 'rose',
+            onConfirm: () => {
+              persistentState.errorIds = [];
+              persistentState.masteredIds = [];
+              persistentState.history = [];
+              savePersistentState();
+              renderHomeDashboard();
+            }
+          });
+        });
+
+        // Controles dentro del examen
+        document.getElementById('btnToggleFlag').addEventListener('click', toggleCurrentFlag);
+        document.getElementById('btnClearAnswer').addEventListener('click', clearCurrentAnswer);
+        document.getElementById('btnFinishExamTop').addEventListener('click', promptFinishExam);
+
+        document.getElementById('btnPrevQuestion').addEventListener('click', () => {
+          if (examState.currentIndex > 0) {
+            examState.currentIndex -= 1;
+            renderCurrentQuestion();
+            renderQuestionMap();
+          }
+        });
+
+        document.getElementById('btnNextQuestion').addEventListener('click', () => {
+          if (examState.currentIndex < examState.questions.length - 1) {
+            examState.currentIndex += 1;
+            renderCurrentQuestion();
+            renderQuestionMap();
+          } else {
+            promptFinishExam();
+          }
+        });
+
+        // Controles de pantalla de resultados
+        document.getElementById('btnResultsHome').addEventListener('click', () => {
+          renderHomeDashboard();
+          switchView('home');
+        });
+
+        document.getElementById('btnResultsRetrySame').addEventListener('click', () => {
+          if (!lastResults) return;
+          startExam(lastResults.mode, lastResults.blockName);
+        });
+
+        document.getElementById('btnResultsPracticeErrors').addEventListener('click', () => {
+          startExam('errors');
+        });
+
+        document.querySelectorAll('.review-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeReviewFilter = btn.dataset.filter;
+            renderReviewFilterButtons();
+            renderReviewList();
+          });
+        });
+
+        // Modal personalizado
+        document.getElementById('modalCancelBtn').addEventListener('click', hideModal);
+        document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+          const cb = modalConfirmCallback;
+          hideModal();
+          if (typeof cb === 'function') cb();
+        });
+        document.getElementById('customModal').addEventListener('click', (e) => {
+          if (e.target.id === 'customModal') hideModal();
+        });
+
+        // Atajos de teclado durante el examen
+        document.addEventListener('keydown', (e) => {
+          const modalOpen = !document.getElementById('customModal').classList.contains('hidden');
+          if (modalOpen) {
+            if (e.key === 'Escape') hideModal();
+            return;
+          }
+
+          if (currentView !== 'exam' || !examState.active) return;
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+          const key = e.key.toLowerCase();
+          if (key === '1' || key === 'a') selectOption(0);
+          else if (key === '2' || key === 'b') selectOption(1);
+          else if (key === '3' || key === 'c') selectOption(2);
+          else if (key === '4' || key === 'd') selectOption(3);
+          else if (e.key === 'ArrowLeft' && examState.currentIndex > 0) {
+            examState.currentIndex -= 1;
+            renderCurrentQuestion();
+            renderQuestionMap();
+          } else if (e.key === 'ArrowRight' && examState.currentIndex < examState.questions.length - 1) {
+            examState.currentIndex += 1;
+            renderCurrentQuestion();
+            renderQuestionMap();
+          } else if (key === 'm') {
+            toggleCurrentFlag();
+          }
+        });
+      }
+
+      function init() {
+        loadPersistentState();
+        bindEvents();
+        renderHomeDashboard();
+        switchView('home');
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
