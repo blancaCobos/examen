@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selector de Exámenes · Ciberseguridad</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- =====================================================================
+       CABECERA GLOBAL
+       ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Identidad del portal -->
+      <a href="index.html" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">
+            Simulador de Exámenes
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400 leading-tight">
+            Curso de Especialización en Ciberseguridad · Selección de asignatura
+          </p>
+        </div>
+      </a>
+
+      <!-- Indicador de asignaturas disponibles -->
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          2 asignaturas disponibles
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTENIDO PRINCIPAL: SELECTOR DE ASIGNATURAS
+       ===================================================================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex flex-col justify-center">
+    <section class="space-y-8">
+
+      <!-- Cabecera de bienvenida -->
+      <div class="space-y-2 max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
+          Curso de Especialización en Ciberseguridad
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          Elige el examen que quieres realizar
+        </h2>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Selecciona una asignatura para abrir su simulador tipo test correspondiente. Cada examen mantiene su propio historial de notas, niveles de dificultad y bolsa de errores independiente.
+        </p>
+      </div>
+
+      <!-- Listado de asignaturas -->
+      <div id="subjectsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Tarjetas generadas dinámicamente -->
+      </div>
+
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       PIE DE PÁGINA
+       ===================================================================== -->
+  <footer class="border-t border-slate-900 py-5 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">
+      Simulador de Autoevaluación · Curso de Especialización en Ciberseguridad
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       LÓGICA DEL SELECTOR Y LECTURA DE PROGRESO EN LOCALSTORAGE
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /**
+       * Configuración del catálogo de exámenes enlazados desde index.html.
+       * Cada entrada apunta a su propio archivo HTML y clave de almacenamiento.
+       */
+      const EXAM_CATALOG = [
+        {
+          id: 'normativa',
+          name: 'Normativa de Ciberseguridad',
+          unitTag: 'Unidad 1 · RA1',
+          href: 'normativa.html',
+          storageKey: 'ut01_normativa_ciberseguridad_state_v1',
+          accent: 'cyan',
+          description: 'Cumplimiento normativo (Compliance), buen gobierno y ética profesional, cultura y Plan Director de Seguridad (PDS), Compliance Officer, relaciones con terceros, RGPD, NIS2, DORA, ENS y continuidad.',
+          tags: ['Examen de 50 preguntas', 'Banco de 150 preguntas', '3 dificultades']
+        },
+        {
+          id: 'hacking',
+          name: 'Hacking Ético',
+          unitTag: 'Simulador Tipo Test',
+          href: 'hacking.html',
+          storageKey: 'ut01_hacking_etico_state_v1',
+          accent: 'emerald',
+          description: 'Simulador de exámenes tipo test de Hacking Ético con selección de dificultad (Fácil, Medio y Difícil), práctica por bloques temáticos y repaso inteligente de errores cometidos.',
+          tags: ['Modo Examen y Estudio', 'Repaso de errores', '3 dificultades']
+        }
+      ];
+
+      /**
+       * Escapa caracteres especiales para evitar inyección HTML.
+       */
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /**
+       * Lee de forma segura las estadísticas almacenadas para cada examen.
+       */
+      function readStatsFromStorage(storageKey) {
+        const defaults = { totalExams: 0, avgScore: '—', pendingErrors: 0 };
+        try {
+          const raw = localStorage.getItem(storageKey);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+
+          const history = Array.isArray(parsed.history) ? parsed.history : [];
+          const errorIds = Array.isArray(parsed.errorIds) ? parsed.errorIds : [];
+          const totalExams = history.length;
+          const avgScore = totalExams > 0
+            ? (history.reduce((sum, item) => sum + Number(item.score || 0), 0) / totalExams).toFixed(2)
+            : '—';
+
+          return {
+            totalExams,
+            avgScore,
+            pendingErrors: errorIds.length
+          };
+        } catch (err) {
+          console.warn('No se pudo leer el progreso en localStorage:', err);
+          return defaults;
+        }
+      }
+
+      /**
+       * Renderiza las tarjetas de selección de asignatura en el contenedor principal.
+       */
+      function renderSubjects() {
+        const container = document.getElementById('subjectsGrid');
+        if (!container) return;
+
+        container.innerHTML = EXAM_CATALOG.map(subject => {
+          const stats = readStatsFromStorage(subject.storageKey);
+          const isEmerald = subject.accent === 'emerald';
+
+          const borderHover = isEmerald ? 'hover:border-emerald-500/50' : 'hover:border-cyan-500/50';
+          const iconWrap = isEmerald
+            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+            : 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400';
+          const badgeCls = isEmerald
+            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+            : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+          const ctaCls = isEmerald
+            ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-500/20'
+            : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-cyan-500/20';
+
+          // Icono temático: balanza para Normativa, terminal/código para Hacking Ético
+          const iconSvg = isEmerald
+            ? '<path stroke-linecap="round" stroke-linejoin="round" d="m6.75 7.5 3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0 0 21 18V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v12a2.25 2.25 0 0 0 2.25 2.25Z" />'
+            : '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0 0 12 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52 2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 0 1-2.031.352 5.988 5.988 0 0 1-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971Zm-16.5.52c.99-.203 1.99-.377 3-.52m0 0 2.62 10.726c.122.499-.106 1.028-.589 1.202a5.989 5.989 0 0 1-2.031.352 5.989 5.989 0 0 1-2.031-.352c-.483-.174-.711-.703-.59-1.202L5.25 4.971Z" />';
+
+          const tagsHtml = subject.tags.map((tag, i) => `
+            <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 ${i === 0 ? 'text-slate-200 font-semibold' : 'text-slate-400'}">
+              ${escapeHTML(tag)}
+            </span>
+          `).join('');
+
+          return `
+            <article class="bg-slate-900 border border-slate-800 ${borderHover} rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-colors">
+              <div class="space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="w-12 h-12 rounded-xl border ${iconWrap} flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                      ${iconSvg}
+                    </svg>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${badgeCls}">
+                    ${escapeHTML(subject.unitTag)}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 class="text-xl font-extrabold text-white tracking-tight">${escapeHTML(subject.name)}</h3>
+                  <p class="text-sm text-slate-400 leading-relaxed mt-1.5">
+                    ${escapeHTML(subject.description)}
+                  </p>
+                </div>
+
+                <!-- Etiquetas informativas -->
+                <div class="flex flex-wrap gap-2 text-xs">
+                  ${tagsHtml}
+                </div>
+
+                <!-- Resumen de progreso guardado -->
+                <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-4">
+                  <div class="grid grid-cols-3 gap-2 text-center">
+                    <div>
+                      <p class="text-[11px] font-semibold text-slate-500 uppercase">Exámenes</p>
+                      <p class="text-base font-extrabold text-white mt-0.5 tabular-nums">${stats.totalExams}</p>
+                    </div>
+                    <div class="border-x border-slate-800/80">
+                      <p class="text-[11px] font-semibold text-slate-500 uppercase">Nota media</p>
+                      <p class="text-base font-extrabold text-white mt-0.5 tabular-nums">${stats.avgScore}</p>
+                    </div>
+                    <div>
+                      <p class="text-[11px] font-semibold text-slate-500 uppercase">Errores</p>
+                      <p class="text-base font-extrabold ${stats.pendingErrors > 0 ? 'text-rose-400' : 'text-slate-300'} mt-0.5 tabular-nums">${stats.pendingErrors}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Enlace directo al archivo HTML del examen -->
+              <a href="${escapeHTML(subject.href)}" class="mt-6 w-full py-3.5 px-4 rounded-xl ${ctaCls} active:scale-[0.99] font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg">
+                <span>Abrir examen de ${escapeHTML(subject.name)}</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                </svg>
+              </a>
+            </article>
+          `;
+        }).join('');
+      }
+
+      document.addEventListener('DOMContentLoaded', renderSubjects);
+    })();
+  </script>
+</body>
+</html>
