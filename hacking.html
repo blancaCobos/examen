@@ -345,11 +345,11 @@
               </div>
               <h3 class="text-lg font-bold text-white">Examen de Exposiciones · Laboratorio de Hardware</h3>
               <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-violet-500/15 text-violet-300 border border-violet-500/30">
-                40 preguntas · 8 exposiciones
+                45 preguntas · 9 exposiciones
               </span>
             </div>
             <p class="text-sm text-slate-400 leading-relaxed max-w-3xl">
-              Evalúa los contenidos de las presentaciones de clase: <strong class="text-slate-200">WiFi Pineapple Mark VII</strong>, <strong class="text-slate-200">USB Rubber Ducky V3 / BadUSB</strong>, <strong class="text-slate-200">PortaPack H4M + HackRF One</strong> y <strong class="text-slate-200">Flipper Zero</strong> (UART, iButton, Wi-Fi Dev Board, NFC/UID, Sub-GHz e Infrarrojos/TagTinker). Respeta el modo de corrección, penalización y temporizador seleccionados arriba.
+              Evalúa los contenidos de las presentaciones de clase: <strong class="text-slate-200">WiFi Pineapple Mark VII</strong>, <strong class="text-slate-200">USB Rubber Ducky V3 / BadUSB</strong>, <strong class="text-slate-200">PortaPack H4M + HackRF One</strong>, <strong class="text-slate-200">Flipper Zero</strong> (UART, iButton, Wi-Fi Dev Board, NFC/UID, Sub-GHz e Infrarrojos/TagTinker) y <strong class="text-slate-200">Proxmark3 RDV4</strong> (auditoría RFID LF/HF y Crypto1). Respeta el modo de corrección, penalización y temporizador seleccionados arriba.
             </p>
           </div>
 
@@ -361,7 +361,7 @@
               </select>
             </div>
             <button id="btnStartExpositionsExam" type="button" class="w-full py-3 px-4 rounded-xl bg-violet-500 hover:bg-violet-400 active:scale-[0.99] text-slate-950 font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-violet-500/20">
-              <span id="btnStartExpositionsExamText">Hacer examen de exposiciones (40)</span>
+              <span id="btnStartExpositionsExamText">Hacer examen de exposiciones (45)</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
               </svg>
@@ -2839,7 +2839,8 @@
         "Exposición 5: Flipper Zero: UART, iButton y Wi-Fi Dev Board",
         "Exposición 6: Control de Acceso NFC y Riesgo del UID Estático",
         "Exposición 7: Sub-GHz y Código Fijo con Flipper Zero (Práctica 3)",
-        "Exposición 8: Infrarrojos, TagTinker (ESL) y BadUSB"
+        "Exposición 8: Infrarrojos, TagTinker (ESL) y BadUSB",
+        "Exposición 9: Auditoría RFID con Proxmark3 (LF y HF)"
       ];
 
       const EXPOSITIONS_BANK = [
@@ -3417,6 +3418,77 @@
           ],
           correcta: 0,
           explicacion: "Los protocolos IR de consumo carecen de autenticación y frescura (HMAC/firma + contador/nonce/timestamp); contra HID se aplican 4 capas: bloqueo de sesión, USBGuard/GPO de hardware, restricciones de ejecución y EDR."
+        },
+        /* --- Exposición 9: Auditoría RFID con Proxmark3 (LF y HF) (5) --- */
+        {
+          id: 641,
+          bloque: "Exposición 9: Auditoría RFID con Proxmark3 (LF y HF)",
+          dificultad: "facil",
+          pregunta: "En la auditoría RFID con Proxmark3 RDV4, ¿qué diferencia fundamental existe entre Baja Frecuencia (LF) y Alta Frecuencia (HF)?",
+          opciones: [
+            "LF opera a 125 kHz (EM410x/T5577) con un identificador de lectura plana donde el lector confía en lo que lee; HF opera a 13,56 MHz (ISO14443-A / MIFARE Classic 1K) con 16 sectores (64 bloques de 16 bytes) protegidos por claves A/B y bits de acceso en el Sector Trailer",
+            "LF opera a 13,56 MHz con autenticación mutua AES y HF opera a 125 kHz transmitiendo el UID en texto plano",
+            "Ambos estándares operan a 433 MHz y carecen por completo de sectores o claves",
+            "HF únicamente se utiliza en mandos de garaje y LF es la arquitectura de las tarjetas MIFARE DESFire EV3"
+          ],
+          correcta: 0,
+          explicacion: "LF (125 kHz, EM410x/T5577) usa identificación plana sin criptografía, mientras que HF (13,56 MHz, MIFARE Classic 1K) estructura la memoria en 16 sectores × 4 bloques de 16 bytes (64 bloques), guardando en el bloque 3 (Sector Trailer) la Clave A, los bits de acceso y la Clave B."
+        },
+        {
+          id: 642,
+          bloque: "Exposición 9: Auditoría RFID con Proxmark3 (LF y HF)",
+          dificultad: "medio",
+          pregunta: "En la fase LF con Proxmark3, ¿qué secuencia de comandos permite reconocer una etiqueta EM410x, clonarla sobre una tarjeta T5577 y realizar después su limpieza forense a estado de fábrica?",
+          opciones: [
+            "`lf search` (verificando posibles falsos positivos como Indala/Honeywell/Viking), `lf em 410x clone --id <ID>` y `lf t55xx wipe` (sobrescribe el bloque de configuración `000880E0` y pone a `0x00` los bloques de datos)",
+            "`hf search`, `hf mf autopwn` y `hf mf dump --1k`",
+            "`lf t55xx wipe` primero para leer el ID y `hf mf eload` para escribirlo en la tarjeta EM410x",
+            "`hw version`, `hf mf fchk` y `hf mf sim`"
+          ],
+          correcta: 0,
+          explicacion: "`lf search` detecta la etiqueta EM410x (advirtiendo posibles falsos positivos), `lf em 410x clone --id ...` graba el ID en una T5577 regrabable y `lf t55xx wipe` restaura la configuración por defecto (`000880E0`) y borra los bloques a cero."
+        },
+        {
+          id: 643,
+          bloque: "Exposición 9: Auditoría RFID con Proxmark3 (LF y HF)",
+          dificultad: "medio",
+          pregunta: "En la auditoría HF sobre MIFARE Classic 1K (`ATQA: 00 04`, `SAK: 08`), ¿qué implican los hallazgos `PRNG weak` y `Magic capabilities: Gen 1a`, y qué diferencia hay entre `hf mf restore`/`cload` y `hf mf eload` → `hf mf sim`?",
+          opciones: [
+            "`PRNG weak` permite ataques criptográficos como Darkside o Nested y `Gen 1a` permite reescribir el Bloque 0 (UID); `restore`/`cload` crean un clon físico independiente en tarjeta Magic, mientras `eload` + `sim` emulan el volcado desde la RAM del Proxmark3 sin tarjeta física adicional",
+            "`PRNG weak` indica que la tarjeta es inmune a `hf mf autopwn` y `Gen 1a` bloquea permanentemente el Bloque 0",
+            "`eload` + `sim` sobrescriben el Bloque 0 de una tarjeta original de fábrica y `restore` borra la RAM del Proxmark3",
+            "`hf mf fchk` solo funciona sobre tarjetas emuladas en RAM y nunca recupera claves de fábrica como `FFFFFFFFFFFF`"
+          ],
+          correcta: 0,
+          explicacion: "Un PRNG débil abre ataques Darkside/Nested (`hf mf autopwn` extrae claves y dump), `Gen 1a` permite reescribir el Bloque 0 para clonación física (`restore`/`cload`) y `eload` + `sim` negocian ATQA/SAK/UID directamente desde la memoria volátil del Proxmark3."
+        },
+        {
+          id: 644,
+          bloque: "Exposición 9: Auditoría RFID con Proxmark3 (LF y HF)",
+          dificultad: "dificil",
+          pregunta: "Respecto a la ruptura de Crypto1 (caso real OV-chipkaart de 2008 en Países Bajos) y la manipulación de un bloque de valor (saldo local), ¿qué afirmación técnica es correcta?",
+          opciones: [
+            "Darkside no requiere ninguna clave previa (PRNG débil), Nested necesita al menos 1 clave y Hardnested ataca PRNG endurecidos; además, alterar un saldo Little Endian (`0x0A` → `0x32`) sin recalcular su complemento XOR invertido corrompe el bloque («No value block detected»), y un lector seguro lo rechaza al contrastarlo con un backend centralizado",
+            "Darkside requiere conocer todas las claves B previamente, Hardnested no necesita cómputo y basta cambiar `0x0A` por `0x32` sin tocar el complemento para que cualquier lector seguro acepte los 50 créditos",
+            "El caso OV-chipkaart ocurrió en 2024 sobre MIFARE DESFire EV3 y solo afectó a tarjetas LF de 125 kHz",
+            "Un «lector tonto» siempre contrasta el saldo en tiempo real con un servidor centralizado rechazando cualquier modificación offline"
+          ],
+          correcta: 0,
+          explicacion: "En Crypto1: Nivel 1 Darkside (0 claves, fallo PRNG), Nivel 2 Nested (≥1 clave) y Nivel 3 Hardnested (PRNG endurecido, ej. MIFARE Plus). En bloques de valor (Little Endian + complemento XOR + copia + punteros), no recalcular el complemento invalida el bloque, y frente al fraude offline (como el caso OV-chipkaart de la Univ. de Radboud en 2008) se requiere validación en backend o firmas MAC."
+        },
+        {
+          id: 645,
+          bloque: "Exposición 9: Auditoría RFID con Proxmark3 (LF y HF)",
+          dificultad: "dificil",
+          pregunta: "Según la matriz de remediación arquitectónica y el encuadre del Código Penal Español en la auditoría con Proxmark3, ¿qué asociación es correcta?",
+          opciones: [
+            "Frente a extracción de claves se migra a autenticación mutua con AES y diversificación (ej. MIFARE DESFire EV3) y frente a Relay se exige PIN o Distance Bounding; legalmente: Art. 197 (dump sin autorización), 197 bis (sniffing pasivo), 197 ter (hardware/scripts tipo AutoPwn sin cobertura contractual) y Art. 264 (manipulación de saldo o wipe)",
+            "Basta ocultar el UID para frenar el ataque Relay; legalmente, el `wipe` de una tarjeta ajena se encuadra en el Art. 197 bis y el sniffing pasivo en el Art. 264",
+            "MIFARE Classic con claves diversificadas sustituye la necesidad de autenticación mutua; legalmente, la tenencia de Proxmark3 con fines maliciosos es atípica",
+            "El Distance Bounding sirve únicamente para evitar que `lf search` genere falsos positivos de Indala o Honeywell"
+          ],
+          correcta: 0,
+          explicacion: "La matriz propone: 2FA/criptografía contra clonación UID, DESFire EV3 (AES + autenticación mutua y claves diversificadas) contra extracción de claves, backend/MAC contra fraude de saldo y PIN/Distance Bounding contra Relay; y asocia en el CP: Art. 197 (dump), 197 bis (sniffing), 197 ter (herramientas/AutoPwn) y Art. 264 (manipulación de valor/wipe)."
         }
       ];
 
