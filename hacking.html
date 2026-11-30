@@ -333,7 +333,42 @@
           </button>
         </div>
       </div>
+<!-- Apartado adicional: Examen de Exposiciones (Laboratorio de Hardware) -->
+      <div class="bg-slate-900 border border-slate-800 hover:border-violet-500/40 rounded-2xl p-6 transition-colors">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2 flex-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 0 0 2.25-2.25V6.75a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 6.75v10.5a2.25 2.25 0 0 0 2.25 2.25Zm.75-12h9v9h-9v-9Z" />
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-white">Examen de Exposiciones · Laboratorio de Hardware</h3>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-violet-500/15 text-violet-300 border border-violet-500/30">
+                40 preguntas · 8 exposiciones
+              </span>
+            </div>
+            <p class="text-sm text-slate-400 leading-relaxed max-w-3xl">
+              Evalúa los contenidos de las presentaciones de clase: <strong class="text-slate-200">WiFi Pineapple Mark VII</strong>, <strong class="text-slate-200">USB Rubber Ducky V3 / BadUSB</strong>, <strong class="text-slate-200">PortaPack H4M + HackRF One</strong> y <strong class="text-slate-200">Flipper Zero</strong> (UART, iButton, Wi-Fi Dev Board, NFC/UID, Sub-GHz e Infrarrojos/TagTinker). Respeta el modo de corrección, penalización y temporizador seleccionados arriba.
+            </p>
+          </div>
 
+          <div class="w-full lg:w-96 shrink-0 space-y-3">
+            <div>
+              <label for="expositionSelector" class="block text-xs font-semibold text-slate-400 mb-1.5">Selecciona exposición o examen global:</label>
+              <select id="expositionSelector" class="w-full bg-slate-950 border border-slate-700 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 outline-none transition-colors">
+                <!-- Generado dinámicamente -->
+              </select>
+            </div>
+            <button id="btnStartExpositionsExam" type="button" class="w-full py-3 px-4 rounded-xl bg-violet-500 hover:bg-violet-400 active:scale-[0.99] text-slate-950 font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-violet-500/20">
+              <span id="btnStartExpositionsExamText">Hacer examen de exposiciones (40)</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
       <!-- Historial reciente de exámenes -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -2795,6 +2830,596 @@
         "Bloque 6: Contramedidas, WIPS, Informe de Auditoría y Marco Legal"
       ];
 
+      // Temas y banco específico de las 8 exposiciones de clase (40 preguntas)
+      const EXPOSITION_TOPICS = [
+        "Exposición 1: WiFi Pineapple Mark VII",
+        "Exposición 2: USB Rubber Ducky V3 (Práctica 10)",
+        "Exposición 3: Rubber Ducky vs Flipper Zero BadUSB (Práctica 09)",
+        "Exposición 4: PortaPack H4M y HackRF One",
+        "Exposición 5: Flipper Zero: UART, iButton y Wi-Fi Dev Board",
+        "Exposición 6: Control de Acceso NFC y Riesgo del UID Estático",
+        "Exposición 7: Sub-GHz y Código Fijo con Flipper Zero (Práctica 3)",
+        "Exposición 8: Infrarrojos, TagTinker (ESL) y BadUSB"
+      ];
+
+      const EXPOSITIONS_BANK = [
+        /* --- Exposición 1: WiFi Pineapple Mark VII (5) --- */
+        {
+          id: 601,
+          bloque: "Exposición 1: WiFi Pineapple Mark VII",
+          dificultad: "facil",
+          pregunta: "¿Cuál es la dirección web de acceso y cuáles son las credenciales por defecto del WiFi Pineapple Mark VII?",
+          opciones: [
+            "`http://172.16.42.1:1471/` con usuario `root` y contraseña `hak5pineapple`",
+            "`http://192.168.1.1:8080/` con usuario `admin` y contraseña `pineapple`",
+            "`http://172.0.0.1:80/` con usuario `hak5` y contraseña `mark7`",
+            "`http://10.0.0.1:443/` con usuario `root` y sin contraseña"
+          ],
+          correcta: 0,
+          explicacion: "Al conectar el WiFi Pineapple Mark VII al equipo se accede a su interfaz en `http://172.16.42.1:1471/` usando las credenciales por defecto `root` / `hak5pineapple`."
+        },
+        {
+          id: 602,
+          bloque: "Exposición 1: WiFi Pineapple Mark VII",
+          dificultad: "medio",
+          pregunta: "Según los fundamentos 802.11 expuestos sobre las tramas de gestión (management frames), ¿qué vulnerabilidad clave explotan los ataques Evil Twin y Karma?",
+          opciones: [
+            "Las tramas de gestión viajan sin autenticar (y sin firmar hasta WPA3) y los clientes eligen el AP por señal (RSSI) y SSID sin verificar el BSSID salvo que exista 802.1X/certificados",
+            "Los clientes solo se conectan al BSSID con menor RSSI y rechazan cualquier Probe Response afirmativo",
+            "Los Beacons se envían cada 10 segundos cifrados con la clave privada del cliente",
+            "Las tramas Deauth requieren autenticación previa contra el servidor RADIUS para expulsar clientes"
+          ],
+          correcta: 0,
+          explicacion: "Las tramas Beacon (~100 ms), Probe Request/Response (base de Karma) y Deauth/Disassoc viajan sin autenticar, y el cliente decide por RSSI y SSID sin comprobar el BSSID salvo con 802.1X/certificados."
+        },
+        {
+          id: 603,
+          bloque: "Exposición 1: WiFi Pineapple Mark VII",
+          dificultad: "medio",
+          pregunta: "En la demostración de Evil Twin con WiFi Pineapple sobre la red abierta `LAB05-TRASSIERRA`, ¿cómo distinguieron el AP falso del legítimo y qué acción forzó la conexión del cliente?",
+          opciones: [
+            "El Pineapple emitía en canal 11 (`00:13:37:AC:0E:34`) frente al canal 1 del AP legítimo, y se usó `Deauthenticate All Clients` para forzar la reconexión automática al Pineapple",
+            "Ambos emitían exactamente en el canal 6 con el mismo BSSID y se usó un ataque Pixie-Dust",
+            "El Pineapple operaba en 6 GHz con WPA3 y se desconectó físicamente el router legítimo",
+            "Se desactivó la tarjeta Wi-Fi del cliente mediante un script de PowerShell"
+          ],
+          correcta: 0,
+          explicacion: "En la práctica, el Pineapple emitía en el canal 11 con BSSID `00:13:37:AC:0E:34` (frente al canal 1 del AP real) y tras lanzar `Deauthenticate All Clients` el cliente (`Xiaomi-Pad-7`) se reconectó automáticamente al AP falso."
+        },
+        {
+          id: 604,
+          bloque: "Exposición 1: WiFi Pineapple Mark VII",
+          dificultad: "dificil",
+          pregunta: "¿Qué ocurrió al intentar repetir el ataque Evil Twin con un AP abierto del WiFi Pineapple contra una red legítima protegida con WPA2-Personal?",
+          opciones: [
+            "Al expulsar al cliente del AP legítimo, no se reconectó automáticamente al Pineapple porque detectó que el punto de acceso falso era abierto y carecía de seguridad WPA2-Personal",
+            "El cliente degradó automáticamente su conexión a red abierta permitiendo el sniffing inmediato",
+            "El Pineapple rompió WPA2-Personal en 3 segundos mediante el módulo Open AP",
+            "El cliente compartió su contraseña WPA2 en texto plano en la trama Probe Request"
+          ],
+          correcta: 0,
+          explicacion: "Cuando el AP legítimo usa WPA2-Personal, un Evil Twin abierto no consigue la reconexión automática del cliente, ya que este advierte la discrepancia en el tipo de seguridad."
+        },
+        {
+          id: 605,
+          bloque: "Exposición 1: WiFi Pineapple Mark VII",
+          dificultad: "facil",
+          pregunta: "En la demostración de sniffing sobre una red pública con Wireshark, ¿por qué pudo verse la petición del cuestionario web (`GET /lab05.html?demo=LAB05-FICTICIO`)?",
+          opciones: [
+            "Porque en la red pública el servicio web operaba por HTTP sin cifrado y Wireshark capturó el tráfico en claro (filtrable por `http.request.uri`)",
+            "Porque Wireshark descifra automáticamente cualquier túnel HTTPS sin necesidad de claves",
+            "Porque el servidor Python enviaba los datos mediante tramas Beacon 802.11",
+            "Porque la red utilizaba WPA3-Enterprise con certificado autofirmado"
+          ],
+          correcta: 0,
+          explicacion: "Al viajar el tráfico web en texto plano por HTTP (`python3 -m http.server 8000`), la captura con Wireshark expone directamente la URI y los parámetros enviados."
+        },
+
+        /* --- Exposición 2: USB Rubber Ducky V3 (Práctica 10) (5) --- */
+        {
+          id: 606,
+          bloque: "Exposición 2: USB Rubber Ducky V3 (Práctica 10)",
+          dificultad: "facil",
+          pregunta: "¿Por qué el USB Rubber Ducky elude las defensas tradicionales y con qué propósito nació originalmente en Hak5?",
+          opciones: [
+            "Se anuncia como un teclado HID (en los que el SO confía sin pedir drivers ni privilegios, inyectando >1000 palabras/min); Darren Kitchen lo creó para automatizar tareas repetitivas de administración de sistemas",
+            "Se identifica como una unidad de DVD de arranque y nació como un malware bancario en 2018",
+            "Desactiva el antivirus modificando el kernel de Windows y fue creado por el IEEE",
+            "Funciona exclusivamente mediante Bluetooth BLE para evitar los puertos USB"
+          ],
+          correcta: 0,
+          explicacion: "El SO confía implícitamente en los dispositivos HID (teclados); Darren Kitchen (Hak5) ideó originalmente el Rubber Ducky para automatizar tareas repetitivas en la administración de equipos."
+        },
+        {
+          id: 607,
+          bloque: "Exposición 2: USB Rubber Ducky V3 (Práctica 10)",
+          dificultad: "medio",
+          pregunta: "¿Qué aportaron respectivamente la investigación BadUSB (Black Hat 2014) y las campañas reales del grupo FIN7?",
+          opciones: [
+            "Karsten Nohl y Jakob Lell demostraron que puede reprogramarse el firmware de USB cotidianos para suplantar teclados/redes; FIN7 envió paquetes postales con USB tipo Rubber Ducky (USB Drops) que inyectaban PowerShell para desplegar puertas traseras",
+            "BadUSB demostró fallos exclusivos en tarjetas NFC y FIN7 se centró únicamente en interferir timbres de 433 MHz",
+            "BadUSB fue creado por Microsoft como defensa GPO y FIN7 desarrolló el lenguaje DuckyScript 3.0",
+            "Ambos casos correspondieron a vulnerabilidades de Bluetooth Classic sin contacto físico"
+          ],
+          correcta: 0,
+          explicacion: "En Black Hat 2014, Karsten Nohl y Jakob Lell presentaron BadUSB (reprogramación de firmware USB), y FIN7 demostró su impacto real enviando USB maliciosos por correo postal a empresas para inyectar PowerShell."
+        },
+        {
+          id: 608,
+          bloque: "Exposición 2: USB Rubber Ducky V3 (Práctica 10)",
+          dificultad: "medio",
+          pregunta: "¿Qué permite la arquitectura compuesta (`ATTACKMODE HID STORAGE`) y la variante con `WAIT_FOR_BUTTON_PRESS` del USB Rubber Ducky V3?",
+          opciones: [
+            "`ATTACKMODE HID STORAGE` expone simultáneamente teclado HID y almacenamiento MicroSD (`X:`); iniciar en `ATTACKMODE STORAGE` y esperar `WAIT_FOR_BUTTON_PRESS` antes de pasar a `HID` evade detecciones iniciales de enumeración inmediata de teclado",
+            "Permite cifrar la unidad `X:` con BitLocker y bloquear el teclado físico del usuario",
+            "Sirve únicamente para cambiar la distribución de teclado de inglés a español sin recompilar `inject.bin`",
+            "Obliga al sistema operativo a ejecutar `inject.bin` incluso con la sesión bloqueada"
+          ],
+          correcta: 0,
+          explicacion: "DuckyScript 3.0 soporta operación compuesta (HID + Storage) y cambio dinámico de modo tras accionar el pulsador físico (`WAIT_FOR_BUTTON_PRESS`), retrasando la aparición de la interfaz HID."
+        },
+        {
+          id: 609,
+          bloque: "Exposición 2: USB Rubber Ducky V3 (Práctica 10)",
+          dificultad: "dificil",
+          pregunta: "En la Práctica 10, ¿qué función cumplieron el fichero marcador `X:\\LAB10.OK` (frente a `LAB10.bak`), el comando `Get-FileHash -Algorithm SHA256` y las dos directivas GPO aplicadas?",
+          opciones: [
+            "`LAB10.OK` acotó la copia solo a la unidad autorizada (con `LAB10.bak` no se copia); `SHA256` validó la integridad exacta de la copia; denegar escritura bloqueó la copia pero no el HID, mientras bloquear el ID de instancia de hardware frenó el HID manteniendo operativo el teclado legítimo",
+            "`LAB10.OK` desactivó Windows Defender; `SHA256` cifró el archivo señuelo; denegar escritura bloqueó también automáticamente todas las pulsaciones HID",
+            "`LAB10.bak` activó la copia en modo silencioso y bloquear el ID de instancia inutilizó el teclado físico del laboratorio",
+            "Bastó con activar la directiva de denegación de escritura en discos extraíbles para detener por completo cualquier ataque BadUSB"
+          ],
+          correcta: 0,
+          explicacion: "El marcador `LAB10.OK` garantizó contención, SHA-256 acreditó integridad forense y las pruebas GPO demostraron que ningún control aislado basta: solo lectura frena la exfiltración local, pero se necesita restringir hardware HID por ID de instancia para detener la inyección."
+        },
+        {
+          id: 610,
+          bloque: "Exposición 2: USB Rubber Ducky V3 (Práctica 10)",
+          dificultad: "dificil",
+          pregunta: "¿Bajo qué técnica de MITRE ATT&CK se encuadra la prueba del Rubber Ducky V3 y qué eventos permiten detectarla en Windows?",
+          opciones: [
+            "MITRE ATT&CK `T1200` (Hardware Additions), correlacionando la enumeración repentina de un HID/compuesto con el lanzamiento de `cmd.exe`/`powershell.exe` mediante EDR, Sysmon Event ID 1 o Windows Event ID 4688",
+            "MITRE ATT&CK `T1566` (Phishing), detectable únicamente mediante filtros antispam de correo",
+            "MITRE ATT&CK `T1040` (Network Sniffing), detectable solo con un analizador de espectro RF",
+            "No tiene encuadre en MITRE ATT&CK ni deja rastro en los registros de creación de procesos de Windows"
+          ],
+          correcta: 0,
+          explicacion: "Los dispositivos físicos como Rubber Ducky se clasifican en MITRE ATT&CK `T1200` (Hardware Additions) y se detectan correlacionando la inserción del periférico con eventos de creación de procesos (Sysmon ID 1 / Windows Security Event ID 4688)."
+        },
+
+        /* --- Exposición 3: Rubber Ducky vs Flipper Zero BadUSB (Práctica 09) (5) --- */
+        {
+          id: 611,
+          bloque: "Exposición 3: Rubber Ducky vs Flipper Zero BadUSB (Práctica 09)",
+          dificultad: "facil",
+          pregunta: "Según el anexo técnico, ¿cómo se activa el modo pendrive y se deshabilita el modo ataque en un USB Rubber Ducky, y qué microcontrolador se cita como ejemplo?",
+          opciones: [
+            "Abriendo la carcasa del USB, manteniendo pulsado el botón situado en la cara inferior y eliminando después el payload; ejemplo de microcontrolador: `ATmega32u4`",
+            "Pulsando `CTRL + ALT + SUPR` en Windows; ejemplo de microcontrolador: `ESP32-S2`",
+            "Formateando el disco desde el Administrador de dispositivos; ejemplo: `HackRF`",
+            "No dispone de botón físico y solo puede deshabilitarse mediante `gpedit.msc`"
+          ],
+          correcta: 0,
+          explicacion: "El anexo explica que para activar el modo pendrive/deshabilitar el ataque se abre el USB, se mantiene pulsado el botón inferior y se elimina el payload, citando `ATmega32u4` como ejemplo de microcontrolador."
+        },
+        {
+          id: 612,
+          bloque: "Exposición 3: Rubber Ducky vs Flipper Zero BadUSB (Práctica 09)",
+          dificultad: "medio",
+          pregunta: "¿Qué comando de PowerShell se utilizó en la práctica de telemetría para comprobar los procesos lanzados por el Rubber Ducky (`cmd /k whoami`)?",
+          opciones: [
+            "`Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4688}`",
+            "`Get-FileHash -Algorithm SHA256`",
+            "`netsh wlan show profiles key=clear`",
+            "`gpupdate /force`"
+          ],
+          correcta: 0,
+          explicacion: "La consulta de telemetría sobre el registro de Seguridad (`Id=4688`, Process Creation) mostró la ejecución exacta de `cmd.exe`, su línea de comandos (`/k whoami`) y `whoami.exe`."
+        },
+        {
+          id: 613,
+          bloque: "Exposición 3: Rubber Ducky vs Flipper Zero BadUSB (Práctica 09)",
+          dificultad: "medio",
+          pregunta: "Al comparar Flipper Zero (modo BadUSB con firmware Momentum) frente a USB Rubber Ducky en la Práctica 09, ¿qué desventajas operativas presenta el Flipper Zero?",
+          opciones: [
+            "Pérdida de discreción, imposibilidad de usarlo para ingeniería social (no parece un pendrive), necesidad de instalar firmware y tener que navegar manualmente por su menú para lanzar el archivo `.txt`",
+            "Es mucho más lento que escribir a mano y no admite scripts en formato de texto",
+            "Solo funciona en sistemas Linux y no puede abrir la consola `cmd` en Windows",
+            "Requiere conexión a Internet activa para poder teclear en el Bloc de notas"
+          ],
+          correcta: 0,
+          explicacion: "Aunque Flipper Zero ejecuta el guion muy rápido (~3,7 s), pierde discreción e ingeniería social frente al aspecto de pendrive del Rubber Ducky y exige seleccionar el script manualmente desde su menú."
+        },
+        {
+          id: 614,
+          bloque: "Exposición 3: Rubber Ducky vs Flipper Zero BadUSB (Práctica 09)",
+          dificultad: "facil",
+          pregunta: "¿Qué sucedió en las pruebas tanto con USB Rubber Ducky como con Flipper Zero (BadUSB) al intentar ejecutar el payload con el equipo bloqueado?",
+          opciones: [
+            "El proceso no se ejecutó correctamente, demostrando que bloquear la sesión al ausentarse mitiga la inyección HID",
+            "El script desbloqueó la sesión de Windows automáticamente en 4 segundos",
+            "El Flipper Zero falló, pero el Rubber Ducky ejecutó el comando `whoami` con privilegios de administrador",
+            "El sistema operativo abrió igualmente el Bloc de notas por encima de la pantalla de bloqueo"
+          ],
+          correcta: 0,
+          explicacion: "Con la pantalla/sesión bloqueada, las pulsaciones HID no tienen un escritorio o terminal activo donde ejecutarse, por lo que ambos dispositivos fallan."
+        },
+        {
+          id: 615,
+          bloque: "Exposición 3: Rubber Ducky vs Flipper Zero BadUSB (Práctica 09)",
+          dificultad: "dificil",
+          pregunta: "En el ejemplo didáctico de extracción de perfiles Wi-Fi en Windows, ¿qué comando obtiene las claves guardadas, cómo se exfiltran y qué acción realiza al terminar?",
+          opciones: [
+            "Usa `netsh wlan show profiles` y `netsh wlan show profile name=... key=clear` guardándolo en `wifi_robadas.txt`, lo envía mediante `curl -X POST` a `webhook.site` y borra después `wifi_robadas.txt` y `wifi.bat`",
+            "Usa `airodump-ng` en modo monitor, crackea con `hashcat` y deja los archivos permanentemente en `C:\\Windows`",
+            "Copia el registro SAM a la MicroSD sin necesidad de red ni comandos de consola",
+            "Envía las contraseñas por infrarrojos usando TagTinker hacia el Flipper Zero"
+          ],
+          correcta: 0,
+          explicacion: "El payload genera `wifi.bat` para volcar perfiles y claves en claro con `netsh wlan ... key=clear`, exfiltra `wifi_robadas.txt` vía `curl -X POST` a `webhook.site` y elimina ambos ficheros del escritorio."
+        },
+
+        /* --- Exposición 4: PortaPack H4M y HackRF One (5) --- */
+        {
+          id: 616,
+          bloque: "Exposición 4: PortaPack H4M y HackRF One",
+          dificultad: "facil",
+          pregunta: "¿Qué es el conjunto HackRF One + PortaPack H4M con firmware Mayhem y qué rango de frecuencias cubre?",
+          opciones: [
+            "Un transceptor SDR de 1 MHz a 6 GHz acoplado a un módulo portátil con pantalla, batería y controles que permite capturar, analizar y transmitir señales de radio de forma autónoma sin PC",
+            "Un punto de acceso Wi-Fi especializado exclusivamente en ataques Evil Twin en 2.4 GHz",
+            "Un lector de llaves de contacto Dallas iButton que funciona solo conectado por USB a Windows",
+            "Un emulador de teclado HID basado en microcontrolador ATmega32u4"
+          ],
+          correcta: 0,
+          explicacion: "El PortaPack H4M dota al transceptor HackRF One (1 MHz – 6 GHz) de pantalla, batería y controles para operar con el firmware Mayhem de manera autónoma."
+        },
+        {
+          id: 617,
+          bloque: "Exposición 4: PortaPack H4M y HackRF One",
+          dificultad: "medio",
+          pregunta: "En el diagnóstico de fallos Wi-Fi mediante espectro y SNR expuesto con PortaPack, ¿a qué corresponden respectivamente: (A) ruido sube de -93 a -72 dBm, (B) ruido estable y desaparece el router, y (C) ruido estable con ráfagas Deauth?",
+          opciones: [
+            "(A) Interferencia física externa/inhibidor (cae SNR), (B) fallo/apagado o cambio de canal del router (no hay ataque en el aire) y (C) ataque de gestión 802.11 que se frena con 802.11w",
+            "(A) Ataque de gestión 802.11, (B) ataque DDoS IP y (C) fallo eléctrico del microondas",
+            "(A) Funcionamiento óptimo, (B) ataque TempestSDR y (C) interferencia de radio FM",
+            "Los tres casos indican exactamente el mismo ataque de jamming en capa física"
+          ],
+          correcta: 0,
+          explicacion: "Subida del suelo de ruido (-93 a -72 dBm) = interferencia física/jammer; ruido estable sin router = problema de disponibilidad/canal del equipo; ruido estable con ráfagas Deauth = ataque 802.11 mitigable con 802.11w."
+        },
+        {
+          id: 618,
+          bloque: "Exposición 4: PortaPack H4M y HackRF One",
+          dificultad: "dificil",
+          pregunta: "¿Cómo funciona un ataque `TempestSDR`, cuáles son sus etapas y qué medidas de capa física lo mitigan?",
+          opciones: [
+            "Aprovecha que el cable de vídeo del monitor radia ondas proporcionales a cada píxel (etapas: detección de energía → demodulación → recuperación ajustando sincronización H/V y SNR); se mitiga con cableado blindado, núcleos de ferrita y control de perímetro físico",
+            "Captura tramas Wi-Fi cifradas en 5 GHz mediante Looking Glass; se mitiga activando WPS",
+            "Reproduce mandos de garaje de código rodante; se mitiga cambiando el firmware del monitor",
+            "Intercepta paquetes Bluetooth L2CAP; se mitiga únicamente desactivando 2G"
+          ],
+          correcta: 0,
+          explicacion: "TempestSDR reconstruye la imagen radiada por el cable de vídeo pasando por detección de energía, demodulación y recuperación (sincronización horizontal/vertical y SNR), y se frena con apantallamiento, ferritas y control perimetral."
+        },
+        {
+          id: 619,
+          bloque: "Exposición 4: PortaPack H4M y HackRF One",
+          dificultad: "medio",
+          pregunta: "¿Qué antenas se utilizaron en la exposición de PortaPack H4M y para qué sirvió la aplicación `Looking Glass`?",
+          opciones: [
+            "Antena telescópica (banda ancha ajustable para Radio FM y TempestSDR) y antena WiFi 2,4/5 GHz, usada en `Looking Glass` para visualizar el espectro y detectar los canales 1 y 11",
+            "Únicamente una antena parabólica de rejilla para decodificar llamadas 5G",
+            "Una bobina NFC de 13,56 MHz para clonar tarjetas bancarias EMV en `Looking Glass`",
+            "`Looking Glass` sirve exclusivamente para inyectar scripts BadUSB por cable USB-C"
+          ],
+          correcta: 0,
+          explicacion: "Se empleó la antena telescópica para banda ancha (FM, TempestSDR) y la antena WiFi 2,4/5 GHz con la app `Looking Glass` para inspeccionar los canales Wi-Fi 1 y 11."
+        },
+        {
+          id: 620,
+          bloque: "Exposición 4: PortaPack H4M y HackRF One",
+          dificultad: "dificil",
+          pregunta: "¿Cuál de las siguientes capacidades NO puede realizar por sí solo el hardware HackRF One + PortaPack H4M según las conclusiones de la exposición?",
+          opciones: [
+            "Transmitir y recibir simultáneamente (es half-duplex), romper por sí solo cifrados modernos (WPA3, 5G, pagos EMV, llaves UWB) o leer/clonar tarjetas de proximidad magnética",
+            "Grabar capturas I/Q en bruto para analizarlas después con precisión en un ordenador",
+            "Decodificar difusión abierta (FM, ADS-B, AIS) y protocolos antiguos sin cifrar (POCSAG, código fijo)",
+            "Detectar interferencias físicas, ruido y emisores ocultos en el espectro"
+          ],
+          correcta: 0,
+          explicacion: "El HackRF + PortaPack es half-duplex (no transmite y recibe a la vez), no rompe por sí solo cifrados modernos (WPA3, 5G, EMV, UWB) ni clona tarjetas magnéticas, aunque sí graba I/Q, analiza espectro y decodifica señales abiertas/sin cifrar."
+        },
+
+        /* --- Exposición 5: Flipper Zero: UART, iButton y Wi-Fi Dev Board (5) --- */
+        {
+          id: 621,
+          bloque: "Exposición 5: Flipper Zero: UART, iButton y Wi-Fi Dev Board",
+          dificultad: "medio",
+          pregunta: "¿Qué pines GPIO del Flipper Zero y qué parámetros de comunicación se especifican para auditar una consola serie UART?",
+          opciones: [
+            "TX en pin 13, RX en pin 14 y GND en pin 11; 3,3 V, 115200 baudios, 8N1, sin control de flujo ni eco local, cruzando TX auditado ↔ RX auditor y compartiendo GND",
+            "TX en pin 1, RX en pin 2 y 5 V en pin 18; 9600 baudios con conexión directa TX con TX sin GND",
+            "Se realiza siempre por Bluetooth sin cables y a una tensión fija de 12 V",
+            "UART utiliza un único cable de datos de 64 bits idéntico al protocolo iButton"
+          ],
+          correcta: 0,
+          explicacion: "En el Flipper Zero, `USB-UART Bridge` emplea TX pin 13, RX pin 14 y GND pin 11 a 3,3 V (típico 115200 8N1 sin control de flujo), cruzando TX con RX y compartiendo masa (GND)."
+        },
+        {
+          id: 622,
+          bloque: "Exposición 5: Flipper Zero: UART, iButton y Wi-Fi Dev Board",
+          dificultad: "dificil",
+          pregunta: "En la tabla de los cinco estados esperados del enlace UART, ¿qué ocurre al retirar únicamente la línea RX del equipo auditado?",
+          opciones: [
+            "Se impide enviar comandos hacia el dispositivo (`STATUS` no llega), pero el banner de arranque sigue siendo visible porque la línea TX del auditado continúa transmitiendo datos",
+            "Desaparecen tanto el banner de arranque como la recepción de comandos",
+            "Se establece comunicación bidireccional completa con ejecución de comandos autenticados",
+            "El Flipper Zero quema automáticamente el microcontrolador ESP32-S2"
+          ],
+          correcta: 0,
+          explicacion: "Retirar el pin RX del equipo auditado bloquea la entrada de órdenes (`STATUS` no llega), pero si TX permanece conectado el dispositivo sigue exponiendo su banner y mensajes de arranque."
+        },
+        {
+          id: 623,
+          bloque: "Exposición 5: Flipper Zero: UART, iButton y Wi-Fi Dev Board",
+          dificultad: "facil",
+          pregunta: "¿Qué es un iButton (como el Dallas DS1990A) y cuál es su principal riesgo de seguridad?",
+          opciones: [
+            "Un dispositivo de identificación por contacto con un identificador fijo de 64 bits; si el control de acceso confía solo en ese ID fijo, puede leerse, guardarse y emularse para suplantar la credencial",
+            "Un módulo Wi-Fi de 2.4 GHz que crea portales cautivos en la IP `172.0.0.1`",
+            "Un protocolo de infrarrojos de 16 bits exclusivo de televisores NEVIR",
+            "Un cable USB con microcontrolador oculto para inyectar comandos en PowerShell"
+          ],
+          correcta: 0,
+          explicacion: "El Dallas DS1990A es una llave de contacto iButton con identificador fijo de 64 bits; su copia/emulación exige mitigar con autenticación criptográfica, control físico y registro de accesos."
+        },
+        {
+          id: 624,
+          bloque: "Exposición 5: Flipper Zero: UART, iButton y Wi-Fi Dev Board",
+          dificultad: "medio",
+          pregunta: "Respecto a la Wi-Fi Developer Board del Flipper Zero y la práctica con Evil Portal, ¿qué conjunto de datos técnicos es correcto?",
+          opciones: [
+            "Integra un microcontrolador `ESP32-S2`, debe acoplarse al GPIO con el Flipper apagado, se accede en `Apps → GPIO → [ESP32] Evil Portal` (`Start portal`, IP `172.0.0.1`) y como buena práctica no tiene salida a Internet",
+            "Integra un chip `ATmega32u4`, se acopla en caliente con el Flipper encendido y asigna la IP `172.16.42.1:1471`",
+            "Solo funciona en modo cliente y exige modificar el firmware del router del centro educativo",
+            "Requiere obligatoriamente conexión a Internet corporativa para comprobar que el AP aparece en el PC"
+          ],
+          correcta: 0,
+          explicacion: "La Wi-Fi Developer Board monta un `ESP32-S2`, se conecta por GPIO con el Flipper apagado y, usando qFlipper/Unleashed y `[ESP32] Evil Portal`, levanta un AP local (`172.0.0.1`) aislado sin salida a Internet."
+        },
+        {
+          id: 625,
+          bloque: "Exposición 5: Flipper Zero: UART, iButton y Wi-Fi Dev Board",
+          dificultad: "dificil",
+          pregunta: "En el apartado de mitigación inalámbrica de la Práctica 04, ¿qué limitación importante se destaca sobre el estándar `PMF / IEEE 802.11w`?",
+          opciones: [
+            "Protege determinadas tramas de gestión frente a la desautenticación Wi-Fi, pero NO evita ni el BLE spam ni el jamming",
+            "Bloquea por completo el jamming de radiofrecuencia, pero no protege contra tramas de desautenticación",
+            "Sustituye por completo la necesidad de utilizar WPA2-AES o WPA3",
+            "Impide que el Flipper Zero pueda emular llaves iButton de 64 bits"
+          ],
+          correcta: 0,
+          explicacion: "PMF (802.11w) defiende frente a tramas de gestión Wi-Fi falsificadas (deauth), pero no tiene efecto alguno sobre avisos Bluetooth (BLE spam) ni sobre interferencias físicas de radio (jamming)."
+        },
+
+        /* --- Exposición 6: Control de Acceso NFC y Riesgo del UID Estático (5) --- */
+        {
+          id: 626,
+          bloque: "Exposición 6: Control de Acceso NFC y Riesgo del UID Estático",
+          dificultad: "facil",
+          pregunta: "¿Qué dos tipos de tarjetas personales se utilizaron como referencia en la auditoría de control de acceso NFC (`uid_lab.py`) con Flipper Zero?",
+          opciones: [
+            "Una tarjeta de transporte `MIFARE Classic 1K` (autorizada, UID `9B081412`) y una tarjeta bancaria `ISO 14443-4B / NFC-B` (Revolut, denegada, UID `73EC0EED`)",
+            "Dos tarjetas de banda magnética de hotel sin chip NFC",
+            "Un mando de garaje de 433 MHz y una etiqueta electrónica de precio ESL",
+            "Una tarjeta SIM con navegador S@T y una llave Dallas DS1990A"
+          ],
+          correcta: 0,
+          explicacion: "El entorno de pruebas comparó la tarjeta de transporte autorizada (`MIFARE Classic 1K`, UID `9B081412`) frente a una tarjeta bancaria externa (`ISO 14443-4B / NFC-B`, UID `73EC0EED`)."
+        },
+        {
+          id: 627,
+          bloque: "Exposición 6: Control de Acceso NFC y Riesgo del UID Estático",
+          dificultad: "medio",
+          pregunta: "¿Por qué el Flipper Zero pudo obtener acceso (`AUTORIZADA`) en el sistema auditado sin necesidad de descifrar sectores ni romper algoritmos criptográficos?",
+          opciones: [
+            "Porque el sistema basaba su decisión exclusivamente en un UID estático, que es un identificador público, abierto y sin cifrar que puede clonarse y emularse al vuelo sin claves secretas",
+            "Porque Flipper Zero descifró por fuerza bruta el cifrado EMV de la tarjeta bancaria Revolut",
+            "Porque el script Python aceptaba cualquier UID que terminara en número par",
+            "Porque se realizó un ataque de canal lateral electromagnético TempestSDR sobre el lector"
+          ],
+          correcta: 0,
+          explicacion: "Cuando un control de acceso solo valida el UID, no hace falta romper ningún cifrado de memoria: el UID se transmite en abierto y cualquier dispositivo como Flipper Zero lo emula al instante."
+        },
+        {
+          id: 628,
+          bloque: "Exposición 6: Control de Acceso NFC y Riesgo del UID Estático",
+          dificultad: "medio",
+          pregunta: "¿Qué demostró la prueba de revocación y reactivación de credenciales (`REVOCAR` y `ACTIVAR`) sobre el clon emulado?",
+          opciones: [
+            "Vaciar la lista blanca (`REVOCAR`) bloquea el acceso, pero el clon sobrevive y vuelve a entrar si la credencial se reactiva (`ACTIVAR`); la revocación es solo contención temporal, no una arquitectura segura",
+            "Al ejecutar `REVOCAR`, el lector borra físicamente la memoria del Flipper Zero impidiendo volver a emular",
+            "El comando `ACTIVAR` concedió automáticamente acceso también a la tarjeta bancaria Revolut",
+            "Revocar un UID elimina definitivamente la necesidad de migrar a autenticación criptográfica"
+          ],
+          correcta: 0,
+          explicacion: "La revocación sirve como contención de emergencia, pero el clon sigue existiendo con el mismo UID y recuperará el acceso si se reactiva la credencial, evidenciando que falta criptografía."
+        },
+        {
+          id: 629,
+          bloque: "Exposición 6: Control de Acceso NFC y Riesgo del UID Estático",
+          dificultad: "dificil",
+          pregunta: "¿Cuáles son los tres pilares de contramedidas propuestos para proteger un control de acceso frente a la clonación de UID estático?",
+          opciones: [
+            "Sustituir el UID estático por desafíos criptográficos de un solo uso, aplicar reglas `antipassback` (impedir dos entradas seguidas sin salida) con alertas en registros, y usar fundas apantalladas frente al skimming pasivo",
+            "Ocultar el UID en el código Python, cambiar el color de la tarjeta y desactivar los registros de auditoría",
+            "Utilizar únicamente MIFARE Classic sin claves, habilitar WPS y activar el modo ad hoc",
+            "Renombrar las tarjetas cada mes sin cambiar el lector ni el protocolo de identificación"
+          ],
+          correcta: 0,
+          explicacion: "La propuesta defensiva combina: (1) desafíos criptográficos de un solo uso/autenticación mutua, (2) reglas antipassback y alertas de registro, y (3) fundas apantalladas contra skimming pasivo."
+        },
+        {
+          id: 630,
+          bloque: "Exposición 6: Control de Acceso NFC y Riesgo del UID Estático",
+          dificultad: "facil",
+          pregunta: "¿Qué principio fundamental resume la comparación «Seguridad Real vs Falsa Comodidad» en el control de acceso NFC?",
+          opciones: [
+            "La seguridad debe residir en el cifrado y la autenticación mutua, nunca en la opacidad o comodidad de un identificador estático",
+            "La comodidad de un identificador fijo compensa cualquier riesgo si el sistema tiene una lista blanca",
+            "Los sistemas basados en UID estático siguen siendo seguros frente a la emulación activa",
+            "El skimming pasivo es imposible en tarjetas sin contacto de 13,56 MHz"
+          ],
+          correcta: 0,
+          explicacion: "Los sistemas basados solo en UID son obsoletos frente a la emulación activa; la protección real exige cifrado y autenticación criptográfica mutua."
+        },
+
+        /* --- Exposición 7: Sub-GHz y Código Fijo con Flipper Zero (Práctica 3) (5) --- */
+        {
+          id: 631,
+          bloque: "Exposición 7: Sub-GHz y Código Fijo con Flipper Zero (Práctica 3)",
+          dificultad: "medio",
+          pregunta: "Según el Cuadro Nacional de Atribución de Frecuencias (CNAF), ¿qué condiciones técnicas rigen en España para dispositivos de corto alcance (SRD) no específicos en la banda ICM de 433 MHz?",
+          opciones: [
+            "Intervalo 433,050 – 434,790 MHz (central 433,920 MHz), potencia radiada aparente hasta 10 mW, ciclo de trabajo ≤ 10%, uso común sin asignación individual y obligación de aceptar interferencias",
+            "Intervalo 2400 – 2483,5 MHz, potencia hasta 1000 mW, ciclo de trabajo del 100% y licencia individual obligatoria",
+            "Intervalo 433,000 – 435,000 MHz, potencia de 500 mW y prohibición absoluta de interferencias de terceros",
+            "Uso exclusivo militar sin posibilidad de utilizar timbres o mandos domésticos"
+          ],
+          correcta: 0,
+          explicacion: "En el CNAF, los SRD no específicos en 433 MHz operan en 433,050–434,790 MHz (central 433,920 MHz) en régimen de uso común dentro de la banda ICM, con hasta 10 mW y ciclo de trabajo ≤ 10%."
+        },
+        {
+          id: 632,
+          bloque: "Exposición 7: Sub-GHz y Código Fijo con Flipper Zero (Práctica 3)",
+          dificultad: "medio",
+          pregunta: "¿Qué diferencia existe en la configuración regional europea del Flipper Zero entre su capacidad de recepción y su capacidad de transmisión Sub-GHz?",
+          opciones: [
+            "Recibe en rangos amplios (300–348, 387–464 y 779–928 MHz), pero la transmisión está restringida a las bandas permitidas por la región (como 433,05–434,79 MHz en Europa); poder recibir una frecuencia no implica autorización para emitir en ella",
+            "Puede transmitir legalmente a máxima potencia en cualquier frecuencia que sea capaz de recibir",
+            "En Europa el Flipper Zero bloquea por completo tanto la recepción como la emisión en 433 MHz",
+            "Solo puede recibir exactamente en 433,920 MHz y no soporta frecuencias por debajo de 400 MHz"
+          ],
+          correcta: 0,
+          explicacion: "El hardware recibe en bandas amplias (300–348, 387–464 y 779–928 MHz), pero el menú de región limita la transmisión a los márgenes legales (433,05–434,79 MHz en Europa)."
+        },
+        {
+          id: 633,
+          bloque: "Exposición 7: Sub-GHz y Código Fijo con Flipper Zero (Práctica 3)",
+          dificultad: "facil",
+          pregunta: "En la práctica del timbre inalámbrico, ¿qué protocolo detectó la función `Read` y en qué se diferenció de `Read RAW`?",
+          opciones: [
+            "`Read` decodificó el protocolo `Princeton 24-bit` a 433,92 MHz (`Timbre`), mientras `Read RAW` registró directamente la secuencia bruta de pulsos y pausas sin depender de decodificar protocolo (`Timbre_raw`); ambas lograron activar el timbre al retransmitirse",
+            "`Read` detectó `NECext` y `Read RAW` fracasó al intentar activar el timbre",
+            "`Read RAW` solo funciona en 5 GHz y `Read` únicamente captura señales Rolling Code",
+            "No existe ninguna diferencia en cómo almacenan los datos `Read` y `Read RAW`"
+          ],
+          correcta: 0,
+          explicacion: "Tras localizar 433,879 MHz con `Frequency Analyzer`, `Read` identificó `Princeton 24-bit` (433,92 MHz) y `Read RAW` grabó los pulsos en bruto; ambos archivos activaron el receptor mediante `Send`."
+        },
+        {
+          id: 634,
+          bloque: "Exposición 7: Sub-GHz y Código Fijo con Flipper Zero (Práctica 3)",
+          dificultad: "medio",
+          pregunta: "¿Qué distingue un ataque de repetición (`Replay Attack`) de un ataque de retransmisión (`Relay Attack`)?",
+          opciones: [
+            "`Replay` captura, almacena y reproduce posteriormente una señal (como en la práctica del timbre); `Relay` retransmite en tiempo real una comunicación en curso mediante dos dispositivos intermediarios para superar el límite de distancia",
+            "`Replay` requiere dos dispositivos en tiempo real y `Relay` usa grabaciones guardadas días antes",
+            "`Relay` solo funciona contra códigos fijos y `Replay` rompe cualquier cifrado con verificación de proximidad",
+            "Ambos términos describen exactamente la misma técnica con un único Flipper Zero"
+          ],
+          correcta: 0,
+          explicacion: "El Replay Attack reproduce una señal grabada previamente (3 fases: captura, almacenamiento y reproducción), mientras que el Relay Attack puentea en tiempo real la comunicación entre emisor y receptor."
+        },
+        {
+          id: 635,
+          bloque: "Exposición 7: Sub-GHz y Código Fijo con Flipper Zero (Práctica 3)",
+          dificultad: "dificil",
+          pregunta: "¿Qué limitación metodológica señalan las autoras sobre identificar `Princeton 24-bit` y qué medidas protegen frente a ataques Replay y Relay?",
+          opciones: [
+            "Identificar `Princeton 24-bit` no confirma por sí solo código fijo sin comparar varias transmisiones independientes; para mitigar Replay y Relay se combinan Rolling Code (contador sincronizado + criptografía), autenticación, verificación de proximidad y control de tiempos de respuesta",
+            "Identificar `Princeton 24-bit` demuestra automáticamente vulnerabilidad frente a Relay en tiempo real sin más pruebas",
+            "Basta con cifrar el mensaje para impedir cualquier ataque Relay, sin importar la proximidad ni los tiempos de respuesta",
+            "El Rolling Code funciona transmitiendo siempre la misma trama de 24 bits con mayor potencia"
+          ],
+          correcta: 0,
+          explicacion: "Para confirmar código fijo habría que contrastar varias pulsaciones independientes; además, el cifrado solo no detiene Relay, por lo que se requieren Rolling Code, autenticación, verificación de proximidad y control de latencias."
+        },
+
+        /* --- Exposición 8: Infrarrojos, TagTinker (ESL) y BadUSB (5) --- */
+        {
+          id: 636,
+          bloque: "Exposición 8: Infrarrojos, TagTinker (ESL) y BadUSB",
+          dificultad: "facil",
+          pregunta: "¿En qué se diferencian los tres modos de grabación de infrarrojos del Flipper Zero (`Auto`, `Decode` y `RAW`)?",
+          opciones: [
+            "`Auto` intenta decodificar protocolos conocidos y recurre a RAW si no los reconoce; `Decode` solo acepta protocolos conocidos (limpios y editables); `RAW` guarda pulsos y pausas en microsegundos (para protocolos propietarios, ocupa más y no es editable)",
+            "`Decode` guarda pulsos sin interpretar y `RAW` solo admite el protocolo NECext",
+            "`Auto` únicamente funciona en la banda de 433 MHz y `Decode` requiere conexión a Internet",
+            "Los tres modos guardan exactamente el mismo formato editable de dirección y comando"
+          ],
+          correcta: 0,
+          explicacion: "`Auto` combina decodificación con respaldo RAW; `Decode` exige protocolo soportado ofreciendo señales limpias/editables; `RAW` registra tiempos en microsegundos para señales propietarias."
+        },
+        {
+          id: 637,
+          bloque: "Exposición 8: Infrarrojos, TagTinker (ESL) y BadUSB",
+          dificultad: "medio",
+          pregunta: "Al capturar Power, Volume UP y Volume Down del mando TV NEVIR, el Flipper identificó el protocolo `NECext`. ¿Cómo variaron los campos `Address (A)` y `Command (C)` entre los tres botones?",
+          opciones: [
+            "Los tres botones compartieron la misma `Address` (`0x7F00`, que identifica al aparato) y cambió únicamente el `Command` (por ejemplo, `0xEA15` para Power), ocupando 16 bits cada campo en `NECext`",
+            "Cada botón tuvo una `Address` distinta pero exactamente el mismo `Command`",
+            "Tanto `Address` como `Command` cambiaban aleatoriamente en cada pulsación por usar Rolling Code",
+            "El protocolo `NECext` no separa dirección de comando y siempre graba en modo RAW"
+          ],
+          correcta: 0,
+          explicacion: "En `NECext` (dirección y comando de 16 bits), la `Address` (`0x7F00`) identifica al televisor y es idéntica en todo el mando, cambiando solo el `Command` propio de cada botón."
+        },
+        {
+          id: 638,
+          bloque: "Exposición 8: Infrarrojos, TagTinker (ESL) y BadUSB",
+          dificultad: "medio",
+          pregunta: "¿Qué concluyeron las pruebas de visión directa (0,5 m y 2 m), obstáculo opaco (0/15 aciertos) y comparación con `Universal Remotes`?",
+          opciones: [
+            "El receptor valida solo el formato sin comprobar quién emite; el obstáculo opaco bloquea la luz IR (protección física dependiente del trayecto óptico, no autenticación); el mando universal recorre repertorios tardando segundos mientras el aprendido reproduce la orden exacta al instante",
+            "A 2 metros el Flipper dejó de funcionar y el obstáculo opaco sirvió como autenticación criptográfica definitiva",
+            "El mando universal solo funciona si previamente ha grabado el mando original del televisor",
+            "La señal infrarroja atraviesa puertas opacas igual que las ondas Sub-GHz de 433 MHz"
+          ],
+          correcta: 0,
+          explicacion: "La barrera opaca frena la luz IR (0/15 aciertos, recuperando 30/30 al retirarla), pero es un control meramente físico; además, el mando aprendido dispara al instante frente al barrido de códigos de `Universal Remotes`."
+        },
+        {
+          id: 639,
+          bloque: "Exposición 8: Infrarrojos, TagTinker (ESL) y BadUSB",
+          dificultad: "dificil",
+          pregunta: "En el análisis de `TagTinker` sobre etiquetas electrónicas de precio (ESL), ¿qué papel tiene la caja/TPV y qué tipo de control representa la autenticación de actualizaciones frente a la conciliación o la detección en caja?",
+          opciones: [
+            "El precio oficial reside en la ficha de caja/TPV (la ESL es solo un visor); la conciliación, las alertas y la detección en caja son controles detectivos (la caja actúa tarde), mientras la autenticación de actualizaciones es el control preventivo que impide alterar la etiqueta",
+            "La etiqueta ESL fija legalmente el precio por encima del TPV y actualizar el firmware sustituye por completo la autenticación",
+            "El cifrado por sí solo garantiza quién envió la actualización y evita ataques de repetición",
+            "La detección en caja es un control preventivo que impide que el cliente vea un precio erróneo en el lineal"
+          ],
+          correcta: 0,
+          explicacion: "La conciliación, las alertas y la comprobación en caja solo detectan la discrepancia a posteriori (la caja actúa tarde); únicamente autenticar las actualizaciones impide preventivamente que un tercero cambie el visor ESL."
+        },
+        {
+          id: 640,
+          bloque: "Exposición 8: Infrarrojos, TagTinker (ESL) y BadUSB",
+          dificultad: "dificil",
+          pregunta: "¿Qué requisitos debe cumplir un comando a distancia para una función sensible en IR y cuáles son las cuatro capas defensivas frente a ataques HID (BadUSB / Rubber Ducky)?",
+          opciones: [
+            "En IR sensible: mensaje autenticado (HMAC/firma) y fresco (contador, nonce o marca de tiempo) o usar canal seguro/confirmación local; para HID: bloqueo de sesión, USBGuard (Linux)/GPO de dispositivos (Windows), restricciones de ejecución y EDR",
+            "En IR sensible: basta aumentar la distancia a 2 metros; para HID: basta con tener un antivirus de firmas y ocultar las extensiones de archivo",
+            "En IR sensible: cambiar de modo `Auto` a `RAW`; para HID: usar únicamente cables USB de carga",
+            "En IR sensible: usar `Universal Remotes`; para HID: desactivar el Bloc de notas de Windows"
+          ],
+          correcta: 0,
+          explicacion: "Los protocolos IR de consumo carecen de autenticación y frescura (HMAC/firma + contador/nonce/timestamp); contra HID se aplican 4 capas: bloqueo de sesión, USBGuard/GPO de hardware, restricciones de ejecución y EDR."
+        }
+      ];
+
       // Metadatos visuales y textuales por nivel de dificultad
       const DIFFICULTY_META = {
         facil: {
@@ -3173,6 +3798,24 @@
         }
 
         renderConfigButtons();
+        // Selector de exposiciones de clase
+        const expSelector = document.getElementById('expositionSelector');
+        const prevExpVal = expSelector.value;
+        expSelector.innerHTML = [
+          `<option value="ALL">Todas las exposiciones · Examen completo (${EXPOSITIONS_BANK.length} preg.)</option>`,
+          ...EXPOSITION_TOPICS.map(topic => {
+            const count = EXPOSITIONS_BANK.filter(q => q.bloque === topic).length;
+            return `<option value="${escapeHTML(topic)}">${escapeHTML(topic)} (${count} preg.)</option>`;
+          })
+        ].join('');
+        if (prevExpVal === 'ALL' || EXPOSITION_TOPICS.includes(prevExpVal)) {
+          expSelector.value = prevExpVal;
+        }
+        const selectedExpCount = expSelector.value === 'ALL'
+          ? EXPOSITIONS_BANK.length
+          : EXPOSITIONS_BANK.filter(q => q.bloque === expSelector.value).length;
+        document.getElementById('btnStartExpositionsExamText').textContent =
+          `Hacer examen de exposiciones (${selectedExpCount})`;
         renderHistory();
       }
 
