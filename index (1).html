@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador UD1 y UD2 · Análisis Forense Informático</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } } };
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+  <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <button id="btnHeaderHome" type="button" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/></svg>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">Simulador UD1 y UD2 · Análisis Forense Informático</h1>
+          <p class="text-[11px] sm:text-xs text-slate-400 leading-tight">CE. de Ciberseguridad en entornos de las TI · IES Trassierra</p>
+        </div>
+      </button>
+      <div id="headerActions" class="flex items-center gap-2">
+        <span class="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          Banco oficial: 150 preguntas
+        </span>
+        <button id="btnExitToHome" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg>
+          Inicio
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <section id="viewHome" class="space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 mb-2">Análisis Forense Informático · UD1 Introducción y UD2 Metodologías</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Entrena y prepara tu examen tipo test</h2>
+          <p class="text-sm text-slate-400 mt-1 max-w-2xl">Practica con simulacros de 50 preguntas aleatorias, repasa únicamente tus fallos acumulados o estudia bloque por bloque según el nivel elegido (incluyendo dificultad mixta).</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Exámenes</span><span class="w-8 h-8 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z"/></svg></span></div>
+          <div class="mt-3"><p id="statTotalExams" class="text-2xl sm:text-3xl font-extrabold text-white">0</p><p class="text-xs text-slate-500 mt-1">Intentos completados</p></div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Nota media</span><span class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.52 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0"/></svg></span></div>
+          <div class="mt-3"><p id="statAvgScore" class="text-2xl sm:text-3xl font-extrabold text-white">—</p><p class="text-xs text-slate-500 mt-1">Sobre 10 puntos</p></div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Errores</span><span class="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/></svg></span></div>
+          <div class="mt-3"><p id="statPendingErrors" class="text-2xl sm:text-3xl font-extrabold text-white">0</p><p class="text-xs text-slate-500 mt-1">Pendientes de repaso</p></div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Dominadas</span><span class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342"/></svg></span></div>
+          <div class="mt-3">
+            <p class="text-2xl sm:text-3xl font-extrabold text-white"><span id="statMastered">0</span><span class="text-base font-semibold text-slate-500"> / 150</span></p>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden"><div id="statMasteredBar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center gap-2 mb-4">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75"/></svg>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Configuración rápida del examen</h3>
+        </div>
+        <div class="space-y-2 mb-4 pb-4 border-b border-slate-800/80">
+          <label class="block text-xs font-semibold text-slate-400">Dificultad del examen</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            <button type="button" data-config="difficulty" data-value="facil" class="config-btn text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-all flex items-center justify-between gap-2"><span>Fácil (Conceptos básicos)</span><span class="config-dot w-2 h-2 rounded-full shrink-0"></span></button>
+            <button type="button" data-config="difficulty" data-value="medio" class="config-btn text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-all flex items-center justify-between gap-2"><span>Medio (Normas y herramientas)</span><span class="config-dot w-2 h-2 rounded-full shrink-0"></span></button>
+            <button type="button" data-config="difficulty" data-value="dificil" class="config-btn text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-all flex items-center justify-between gap-2"><span>Difícil (Artículos y matices)</span><span class="config-dot w-2 h-2 rounded-full shrink-0"></span></button>
+            <button type="button" data-config="difficulty" data-value="mixto" class="config-btn text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-all flex items-center justify-between gap-2"><span>Mixto (Todas mezcladas)</span><span class="config-dot w-2 h-2 rounded-full shrink-0"></span></button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-slate-400">Modo de corrección</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-config="correction" data-value="end" class="config-btn text-left px-3 py-2.5 rounded-xl border text-xs font-medium transition-all flex items-center justify-between gap-2"><span>Modo Real</span><span class="config-dot w-2 h-2 rounded-full shrink-0"></span></button>
+              <button type="button" data-config="correction" data-value="immediate" class="config-btn text-left px-3 py-2.5 rounded-xl border text-xs font-medium transition-all flex items-center justify-between gap-2"><span>Modo Estudio</span><span class="config-dot w-2 h-2 rounded-full shrink-0"></span></button>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-slate-400">Penalización por fallo</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-config="penalty" data-value="none" class="config-btn text-left px-3 py-2.5 rounded-xl border text-xs font-medium transition-all flex items-center justify-between gap-2"><span>Sin resta</span><span class="config-dot w-2 h-2 rounded-full shrink-0"></span></button>
+              <button type="button" data-config="penalty" data-value="third" class="config-btn text-left px-3 py-2.5 rounded-xl border text-xs font-medium transition-all flex items-center justify-between gap-2"><span>Resta -0.33</span><span class="config-dot w-2 h-2 rounded-full shrink-0"></span></button>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-slate-400">Temporizador</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-config="timer" data-value="none" class="config-btn text-left px-3 py-2.5 rounded-xl border text-xs font-medium transition-all flex items-center justify-between gap-2"><span>Sin límite</span><span class="config-dot w-2 h-2 rounded-full shrink-0"></span></button>
+              <button type="button" data-config="timer" data-value="50" class="config-btn text-left px-3 py-2.5 rounded-xl border text-xs font-medium transition-all flex items-center justify-between gap-2"><span>50 minutos</span><span class="config-dot w-2 h-2 rounded-full shrink-0"></span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-6 flex flex-col justify-between transition-colors">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.35 3.836c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m8.9-4.414c.376.023.75.05 1.124.08 1.131.094 1.976 1.057 1.976 2.192V16.5A2.25 2.25 0 0 1 18 18.75h-2.25m-7.5-10.5H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V18.75m-7.5-10.5h6.375c.621 0 1.125.504 1.125 1.125v9.375m-8.25-3 1.5 1.5 3-3.75"/></svg></div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">50 preguntas</span>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">Hacer Examen Tipo Test</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Simulacro con <strong class="text-slate-200">50 preguntas aleatorias</strong> del nivel elegido (en <strong class="text-slate-200">Mixto</strong>: 17 Fácil, 17 Medio y 16 Difícil). Tanto preguntas como opciones (A/B/C/D) se barajan en cada intento.</p>
+          </div>
+          <button id="btnStartFullExam" type="button" class="mt-6 w-full py-3 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:scale-[0.99] text-slate-950 font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20">
+            <span id="btnStartFullExamText">Comenzar examen (50 · Medio)</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+          </button>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 hover:border-rose-500/40 rounded-2xl p-6 flex flex-col justify-between transition-colors">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg></div>
+              <span id="errorsCardBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700">0 pendientes</span>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">Examen de Errores Cometidos</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Repasa exclusivamente las preguntas que has fallado anteriormente. Cada pregunta acertada se <strong class="text-slate-200">eliminará automáticamente</strong> de tu bolsa de errores.</p>
+          </div>
+          <div class="mt-6 flex items-center gap-2">
+            <button id="btnStartErrorsExam" type="button" class="flex-1 py-3 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-200 font-bold text-sm transition-all flex items-center justify-center gap-2">
+              <span id="btnStartErrorsText">Repasar errores</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+            </button>
+            <button id="btnClearErrorPool" type="button" title="Vaciar bolsa de errores" class="hidden p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 hover:text-rose-300 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 hover:border-emerald-500/40 rounded-2xl p-6 flex flex-col justify-between transition-colors">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/></svg></div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">6 bloques</span>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">Práctica por Bloque Temático</h3>
+            <p class="text-sm text-slate-400 leading-relaxed mb-4">Enfócate en una parte concreta de UD1 o UD2 adaptada a la dificultad seleccionada (o todas a la vez en modo Mixto).</p>
+            <label for="blockSelector" class="block text-xs font-semibold text-slate-400 mb-1.5">Selecciona un bloque:</label>
+            <select id="blockSelector" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 outline-none transition-colors"></select>
+          </div>
+          <button id="btnStartBlockExam" type="button" class="mt-6 w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-sm transition-all flex items-center justify-center gap-2">
+            <span id="btnStartBlockExamText">Practicar bloque (Medio)</span>
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Historial de exámenes recientes</h3>
+          </div>
+          <button id="btnResetAllProgress" type="button" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition-colors">Reiniciar todo el progreso</button>
+        </div>
+        <div id="historyContainer" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <section id="viewExam" class="hidden space-y-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1.5 flex-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="examModeTitle" class="text-sm font-bold text-white">Examen Tipo Test</span>
+            <span id="examProgressText" class="text-xs font-semibold text-cyan-400">Pregunta 1 de 50</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div id="examProgressBar" class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
+        </div>
+        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+          <div id="examTimerBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-200 tabular-nums">
+            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+            <span id="examTimerText">00:00</span>
+          </div>
+          <button id="btnFinishExamTop" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors">Finalizar y corregir</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-7 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="questionNumberPill" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold">#1</span>
+              <span id="questionBlockPill" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium">Bloque</span>
+              <span id="questionDifficultyPill" class="px-2.5 py-1 rounded-lg border text-xs font-semibold">Medio</span>
+            </div>
+            <button id="btnToggleFlag" type="button" class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0 2.77-.693a9 9 0 0 1 6.208.682l.108.054a9 9 0 0 0 6.086.71l3.114-.732a48.524 48.524 0 0 1-.005-10.499l-3.11.732a9 9 0 0 1-6.085-.711l-.108-.054a9 9 0 0 0-6.208-.682L3 4.5M3 15V4.5"/></svg>
+              <span id="btnToggleFlagText">Marcar dudosa</span>
+            </button>
+          </div>
+          <h3 id="questionText" class="text-lg sm:text-xl font-bold text-white leading-snug"></h3>
+          <div id="optionsContainer" class="space-y-3"></div>
+          <div id="immediateFeedbackBox" class="hidden rounded-xl border p-4 text-sm leading-relaxed">
+            <p id="immediateFeedbackTitle" class="font-bold mb-1"></p>
+            <p id="immediateFeedbackText" class="text-slate-300"></p>
+          </div>
+          <div class="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <button id="btnPrevQuestion" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 font-semibold text-sm transition-colors flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5"/></svg>
+              Anterior
+            </button>
+            <button id="btnClearAnswer" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-slate-400 hover:text-slate-200 font-medium text-xs sm:text-sm transition-colors">Dejar en blanco</button>
+            <button id="btnNextQuestion" type="button" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition-colors flex items-center gap-1.5">
+              <span id="btnNextQuestionText">Siguiente</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <aside class="lg:col-span-4 space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Mapa de preguntas</h4>
+              <span id="examAnsweredCounter" class="text-xs font-semibold text-slate-400">0 / 50 respondidas</span>
+            </div>
+            <div id="questionMapGrid" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-6 gap-2"></div>
+            <div class="pt-3 border-t border-slate-800 grid grid-cols-2 gap-2 text-[11px] text-slate-400">
+              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-cyan-500/30 border border-cyan-400"></span><span>Respondida</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-800 border border-slate-700"></span><span>Sin responder</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500/20 border border-amber-400"></span><span>Marcada dudosa</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-900 ring-2 ring-cyan-400"></span><span>Actual</span></div>
+            </div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Configuración activa</h4>
+            <div id="examActiveConfigInfo" class="space-y-1.5 text-xs text-slate-400"></div>
+          </div>
+          <div class="hidden sm:block bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 text-xs text-slate-400 space-y-1.5">
+            <p class="font-semibold text-slate-300 mb-1">Atajos de teclado</p>
+            <div class="flex justify-between"><span>Responder opción:</span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 font-mono">1-4 / A-D</kbd></div>
+            <div class="flex justify-between"><span>Navegar:</span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 font-mono">← / →</kbd></div>
+            <div class="flex justify-between"><span>Marcar dudosa:</span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 font-mono">M</kbd></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="viewResults" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="resultsPassBadge" class="px-3 py-1 rounded-full text-xs font-bold border">Aprobado</span>
+              <span id="resultsModeLabel" class="text-xs font-semibold text-slate-400">Examen Tipo Test</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Resultados del examen</h2>
+            <p id="resultsSubtitle" class="text-sm text-slate-400">Tiempo empleado: 00:00</p>
+          </div>
+          <div class="flex items-baseline gap-2 bg-slate-950 border border-slate-800 rounded-2xl px-6 py-4 self-start lg:self-auto">
+            <span id="resultsScoreValue" class="text-4xl sm:text-5xl font-extrabold text-cyan-400 tabular-nums">0.00</span>
+            <span class="text-lg font-bold text-slate-500">/ 10</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+          <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4"><p class="text-xs font-semibold text-emerald-300 uppercase">Aciertos</p><p id="resultsCorrectCount" class="text-2xl font-extrabold text-white mt-1">0</p></div>
+          <div class="bg-rose-500/10 border border-rose-500/20 rounded-xl p-4"><p class="text-xs font-semibold text-rose-300 uppercase">Fallos</p><p id="resultsIncorrectCount" class="text-2xl font-extrabold text-white mt-1">0</p></div>
+          <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-4"><p class="text-xs font-semibold text-slate-300 uppercase">En blanco</p><p id="resultsBlankCount" class="text-2xl font-extrabold text-white mt-1">0</p></div>
+          <div class="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-4"><p class="text-xs font-semibold text-cyan-300 uppercase">Errores superados</p><p id="resultsResolvedErrorsCount" class="text-2xl font-extrabold text-white mt-1">0</p></div>
+        </div>
+        <div class="mt-6 pt-5 border-t border-slate-800 flex flex-wrap items-center gap-3">
+          <button id="btnResultsHome" type="button" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition-colors">Volver al inicio</button>
+          <button id="btnResultsRetrySame" type="button" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition-colors">Repetir modalidad</button>
+          <button id="btnResultsPracticeErrors" type="button" class="hidden px-5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-200 font-bold text-sm transition-colors">Repasar errores pendientes</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Rendimiento por bloque temático</h3>
+        <div id="resultsBlockBreakdown" class="space-y-3"></div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-white">Revisión detallada con explicaciones</h3>
+          <div id="reviewFilterBar" class="flex flex-wrap gap-2">
+            <button type="button" data-filter="all" class="review-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors">Todas</button>
+            <button type="button" data-filter="incorrect" class="review-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors">Falladas</button>
+            <button type="button" data-filter="correct" class="review-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors">Acertadas</button>
+            <button type="button" data-filter="blank" class="review-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors">En blanco</button>
+            <button type="button" data-filter="flagged" class="review-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors">Dudosas</button>
+          </div>
+        </div>
+        <div id="resultsReviewList" class="space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-900 py-5 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">Simulador de Autoevaluación UD1 y UD2 · Análisis Forense Informático · IES Trassierra</div>
+  </footer>
+
+  <div id="customModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <h3 id="modalTitle" class="text-lg font-bold text-white">Confirmación</h3>
+      <p id="modalMessage" class="text-sm text-slate-300 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button id="modalCancelBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition-colors">Cancelar</button>
+        <button id="modalConfirmBtn" type="button" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition-colors">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BLOCK_ORDER = [
+        'Bloque 1 (UD1): Introducción, Conceptos, Peritos y Laboratorio',
+        'Bloque 2 (UD1): Regulación y Normativa Legal (Nacional y UE)',
+        'Bloque 3 (UD1): Análisis Forense, Evidencia Digital y Normas UNE/ISO',
+        'Bloque 4 (UD2): Metodología e Identificación de Dispositivos',
+        'Bloque 5 (UD2): Adquisición (RAM, Hash, Cifrado, Triaje KAPE, SSD e Imágenes)',
+        'Bloque 6 (UD2): Preservación, Cadena de Custodia y Anexos (Docs. 1–4)'
+      ];
+      const DIFF_KEYS = ['facil', 'medio', 'dificil'];
+
+      // [bloqueIdx, diffIdx, correcta, pregunta, [A, B, C, D], explicacion]
+      const RAW_QUESTIONS = [
+        // BLOQUE 1 (UD1): 8 fácil, 8 medio, 8 difícil = 24
+        [0,0,0,'Según la UD1, ¿cuántos dispositivos conectados a Internet se prevé en España a finales de 2026?',['Más de 350 millones','Más de 50 millones','Unos 120 millones','Más de 800 millones'],'UD1 (pág. 5) prevé más de 350 millones de dispositivos conectados a finales de 2026.'],
+        [0,0,1,'¿Qué se entiende por vulnerabilidad informática según la UD1?',['La probabilidad de que un equipo sufra un daño físico que interrumpa el servicio o cause pérdida de datos','Un punto débil del software explotable para comprometer confidencialidad, integridad o disponibilidad','El acceso no autorizado a una red privada con la intención de obtener, alterar o destruir información','Un ataque ya materializado contra un sistema con fines delictivos, económicos o de sabotaje'],'UD1 (ap. 2.5): debilidad del software explotable por un atacante.'],
+        [0,0,2,'¿Qué diferencia hay entre amenaza informática e incidente/ataque en la UD1?',['La amenaza afecta solo al hardware; el ataque afecta exclusivamente al software y a los datos','Son sinónimos: ambos implican un daño ya consumado','La amenaza es la probabilidad de daño; el ataque es el intento o violación efectiva','La amenaza es la violación ya consumada; el ataque es la probabilidad de que llegue a ocurrir'],'UD1 (aps. 2.6 y 2.7): probabilidad de evento dañino frente a violación intentada o efectiva.'],
+        [0,0,3,'¿Qué es la informática forense según la definición resumida de la UD1?',['Disciplina que protege redes y equipos mediante cortafuegos, antivirus y políticas para evitar intrusiones','Técnica que recupera y repara dispositivos dañados para devolverlos a su estado normal de funcionamiento','Área que audita aplicaciones y servicios antes de su despliegue para corregir fallos de programación','Disciplina que analiza dispositivos y medios para determinar qué ocurrió y generar evidencia válida legalmente'],'UD1 (pág. 8) define así la informática forense ante delitos o accesos no autorizados.'],
+        [0,0,0,'¿Quién es un perito informático?',['Profesional con formación y/o experiencia en informática capaz de realizar peritaciones técnicas','Agente de una brigada tecnológica con competencia exclusiva para analizar equipos incautados','Abogado especializado en derecho tecnológico que interpreta las pruebas informáticas ante el juez','Técnico de soporte que repara e instala equipos y certifica por escrito el trabajo realizado'],'UD1 (ap. 4.1): consultor técnico neutral de las partes o del juez.'],
+        [0,0,1,'¿Qué diferencia al perito de parte del perito judicial?',['El de parte puede ser parcial con su cliente; el judicial está obligado a la objetividad','El de parte lo contrata una parte; el judicial lo designa el Juez','El de parte requiere titulación oficial; el judicial puede acreditar solo experiencia','El de parte actúa en lo civil; el judicial, en lo penal'],'UD1 (ap. 4.3): solicitud de parte (acusación, defensa o civil) frente a designación judicial.'],
+        [0,0,2,'¿Qué es un laboratorio forense digital?',['La sala donde se reparan y reacondicionan los equipos averiados antes de devolverlos a sus propietarios','El depósito judicial donde se almacenan los equipos incautados sin que llegue a realizarse ningún análisis','El local donde el analista investiga y custodia de forma segura las evidencias hasta su destrucción','El entorno virtual en la nube donde se ejecutan muestras de malware para observar su comportamiento'],'UD1 (pág. 14): requiere espacio de trabajo y almacenamiento seguro de evidencias.'],
+        [0,0,3,'¿Qué medida de seguridad física se exige en un laboratorio forense según la UD1?',['Ventilación natural mediante ventanas al exterior','Acceso abierto a todo el personal de la empresa','Moqueta aislante y repetidores de señal inalámbrica','Suelo antiestático e inhibidores radioeléctricos'],'UD1 (pág. 14) incluye suelo antiestático, inhibidores, control de acceso, incendios y refrigeración.'],
+        [0,1,0,'¿En qué consiste el enfoque proactivo de la informática forense (UD1)?',['Examinar sistemas antes del incidente para identificar riesgos, detectar vulnerabilidades y mitigar ataques','Intervenir una vez producido el incidente para recuperar evidencias, reconstruir los hechos e informar al juez','Monitorizar de forma encubierta a los usuarios para recopilar pruebas antes de solicitar autorización judicial','Contraatacar al origen de la intrusión para identificar al responsable y neutralizar sus equipos'],'UD1 (pág. 9): aunque suele ser reactiva, también admite un enfoque preventivo/proactivo.'],
+        [0,1,1,'¿Qué abarca el sujeto pasivo analizado en informática forense según la UD1?',['Servidores, ordenadores de sobremesa y portátiles corporativos, excluyendo móviles y equipos domésticos','Redes cableadas/inalámbricas, sistemas embebidos, equipos industriales, automóviles y electrodomésticos','Soportes de almacenamiento extraíbles, ópticos y magnéticos, pero no las redes por las que circulan datos','Sistemas operativos y aplicaciones instaladas, dejando el hardware y las redes a otras disciplinas periciales'],'UD1 (pág. 8) amplía el objeto de análisis más allá del ordenador clásico.'],
+        [0,1,2,'¿Qué establece la UD1 sobre los peritos informáticos NO titulados?',['Solo pueden asesorar de forma privada, sin firmar informes ni intervenir en procedimientos judiciales','Pueden actuar como peritos judiciales oficiales por su experiencia, pero no como peritos de parte','Pueden actuar como peritos de parte por su experiencia, pero no como peritos judiciales oficiales','Pueden actuar en cualquier procedimiento si un perito titulado ratifica y firma su informe'],'UD1 (pág. 11): su experiencia avala peritajes de parte, no el nombramiento judicial oficial.'],
+        [0,1,3,'¿Cuál es el orden de prioridad recomendable al seleccionar un perito según la UD1?',['Primero su titulación y segundo su experiencia','Primero su colegiación profesional y segundo la cercanía geográfica al juzgado competente','Primero el importe de sus honorarios y segundo el número de certificaciones que acredite','Primero su experiencia como perito en la materia y segundo su titulación'],'UD1 (pág. 10): la solidez del argumento hace primar la experiencia sobre la titulación.'],
+        [0,1,0,'¿Es obligatorio estar colegiado para actuar como perito de parte en España según la UD1?',['No; el cliente elige libremente mediante asociaciones, letrados/procuradores o Internet','Sí; debe figurar en las listas anuales que el colegio profesional remite a los juzgados','Sí; sin número de colegiado el juez debe inadmitir el dictamen aportado por la parte','No, salvo en el orden penal, donde la colegiación es requisito para ratificar el informe'],'UD1 (ap. 4.5): no es necesaria la colegiación del perito de parte.'],
+        [0,1,1,'¿Qué es un peritaje extrajudicial según la UD1?',['Un dictamen emitido por designación del Juez dentro de un procedimiento que ya está abierto','Un dictamen particular e imparcial para tomar decisiones o preparar una demanda/querella','Un atestado policial previo a la intervención judicial','Un informe particular que defiende la posición del cliente omitiendo lo que pueda perjudicarle'],'UD1 (pág. 12): ámbito particular, opinión experta, imparcial y objetiva.'],
+        [0,1,2,'¿Qué norma regula la competencia de los laboratorios forenses digitales en la UD1?',['`UNE-EN ISO/IEC 27001:2017`','`UNE-EN ISO/IEC 30121:2015`','`UNE-EN ISO/IEC 17025:2017`','`UNE-EN ISO/IEC 27037:2016`'],'UD1 (pág. 14): requisitos generales para laboratorios de ensayo y calibración.'],
+        [0,1,3,'¿Qué factor de ubicación del laboratorio forense se cita en la UD1?',['Planta a pie de calle, con acceso directo para el público y escaparate visible','Cercanía al juzgado, plazas de aparcamiento y buena comunicación por transporte público','Espacio compartido con el área de reparaciones para aprovechar herramientas y red eléctrica','Potencia eléctrica suficiente, resistencia estructural y capacidad de refrigeración'],'UD1 (pág. 14) añade nivel de seguridad del edificio y mitigación ante ataques de destrucción.'],
+        [0,2,0,'¿Qué artículo de la LEC exige título oficial correspondiente a la materia objeto del dictamen?',['Art. 340.1 de la LEC','Art. 335.2 de la LEC','Art. 458.1 del Código Penal','Art. 24 de la CE'],'UD1 (pág. 10): art. 340.1 LEC regula el título oficial; art. 335.2 trata la antefirma.'],
+        [0,2,1,'¿Qué promesa obliga a incluir el art. 335.2 de la Ley 1/2000 (LEC) en la antefirma incluso en peritajes de parte?',['Ratificar el dictamen en la vista y responder a las preguntas de las partes sin ampliar su contenido original','Decir verdad y actuar con la máxima objetividad considerando lo que favorezca y perjudique a cualquier parte','Defender con lealtad los intereses de quien encarga el informe, dentro de los límites que permite la ley vigente','Guardar secreto sobre los datos analizados y destruir las copias de trabajo una vez dictada sentencia firme'],'UD1 (pág. 12) reproduce literalmente esa fórmula obligatoria y las sanciones aplicables.'],
+        [0,2,2,'¿Qué tres certificaciones forenses cita la UD1 como ejemplo para reforzar la credibilidad de un perito?',['`CEH`, `OSCP` y `CCNA`','`CISA`, `CISM` y `CRISC`','`EnCE`, `CCE` y `CISSP`','`CHFI`, `GCFE` y `CFCE`'],'UD1 (pág. 11) menciona `EnCE`, `CCE` y `CISSP` en el apartado de peritos no titulados.'],
+        [0,2,3,'En el Título 20, Cap. VI del CP, ¿qué pena fija el art. 458.1 al testigo que falte a la verdad en causa judicial?',['Multa de 6 a 12 meses, sin pena privativa de libertad','Prisión de 1 a 4 años e inhabilitación especial para empleo público','Prisión de 3 meses a 1 año o trabajos en beneficio de la comunidad','Prisión de 6 meses a 2 años y multa de 3 a 6 meses'],'UD1 (ap. 4.6, pág. 13) recoge esa pena para el delito de falso testimonio.'],
+        [0,2,0,'¿Qué agravación prevé el art. 459 CP al perito o intérprete que falte maliciosamente a la verdad?',['Penas precedentes en su mitad superior','Las penas precedentes en su mitad inferior','Las penas superiores en dos grados a las del testigo','Únicamente la inhabilitación profesional de por vida'],'UD1 (pág. 13): art. 459 CP aplica la mitad superior a peritos e intérpretes.'],
+        [0,2,1,'¿Qué conducta sanciona el art. 460 CP citado en la UD1?',['Negarse sin causa justificada a comparecer ante el tribunal para ratificar el informe emitido','Alterar la verdad con reticencias, inexactitudes o silenciando hechos/datos relevantes conocidos','Revelar a terceros datos personales conocidos durante el análisis de los equipos incautados','Faltar maliciosamente a la verdad en su dictamen para favorecer a una de las partes del proceso'],'UD1 (pág. 13): incluso sin faltar sustancialmente a la verdad.'],
+        [0,2,2,'¿Cuándo incurre el perito en responsabilidad penal según la UD1?',['Solo por dolo, cuando se demuestra la intención expresa de engañar al tribunal','Solo si actúa como perito judicial','No solo por dolo, sino también por imprudencia o falta de celo','Por dolo o imprudencia, pero únicamente si la sentencia se basó en su informe'],'UD1 (ap. 4.6): el dolo, la imprudencia o la falta de celo generan responsabilidad penal.'],
+        [0,2,3,'¿Qué consecuencia advierte la UD1 si un perito de parte es sesgado o miente sobre su titulación en la vista?',['El juez suple las carencias del informe, por lo que la parte que lo aportó no sufre perjuicio alguno','Solo responde el perito ante su colegio profesional; el informe conserva íntegro su valor probatorio','El informe se devuelve para que se corrija antes de sentencia, sin consecuencias para el cliente','Un informe sesgado se vuelve contra la parte y falsear la titulación perjudica al perito y al cliente'],'UD1 (págs. 10–11): es una de las primeras preguntas en la vista de ratificación.'],
+
+        // BLOQUE 2 (UD1): 9 fácil, 9 medio, 9 difícil = 27
+        [1,0,0,'¿Por qué el analista forense debe conocer la legislación vigente según la UD1?',['Para conocer límites legales, repercusiones y si un hecho es falta administrativa o delito penal','Para calificar jurídicamente los hechos en el informe y proponer al juez la pena que corresponde','Para poder acceder a cualquier sistema o dato sin autorización cuando investiga un posible delito','Para sustituir al abogado de la parte en la defensa de las conclusiones ante el tribunal'],'UD1 (ap. 6, pág. 15): evita acabar acusado y permite calificar los hallazgos.'],
+        [1,0,1,'¿Qué derecho reconoce la Constitución Española según la UD1?',['Acceso libre a las comunicaciones ajenas si existe una sospecha fundada','Secreto de las comunicaciones, tutela judicial y vida privada','Libertad de empresa y retención de datos','Anonimato absoluto en Internet, derecho al olvido y cifrado de datos'],'UD1 (págs. 15–16) lista seguridad jurídica/tutela judicial, secreto de comunicaciones, vida privada y protección de datos.'],
+        [1,0,2,'¿Qué ley española regula los procesos civiles e intervención de peritos en los arts. 335–352?',['Ley de Enjuiciamiento Criminal (LECrim)','Ley Orgánica del Poder Judicial (LOPJ)','Ley de Enjuiciamiento Civil (LEC)','Ley de la Jurisdicción Contencioso-administrativa'],'UD1 (pág. 16): la LEC establece el marco procesal civil (arts. 335–352).'],
+        [1,0,3,'¿Qué prohíbe la Ley 34/2002 (LSSI-CE) además de exigir identificación clara del prestador?',['El uso de cifrado en el comercio electrónico','La venta a través de Internet sin un establecimiento físico abierto','La conservación de registros de conexión de los clientes del servicio','Comunicaciones publicitarias no deseadas como el spam'],'UD1 (pág. 17): regula contratación en Internet y prohíbe el spam.'],
+        [1,0,0,'¿Qué tres niveles de seguridad detalla la UD1 en protección de datos?',['Básico, medio y alto','Bajo, medio y crítico','Público, interno y secreto','Leve, grave y muy grave'],'UD1 (pág. 16) divide los datos personales en niveles básico, medio y alto.'],
+        [1,0,1,'¿Qué tres categorías de datos retiene la Ley de Conservación de Datos (UD1)?',['Correo electrónico, redes sociales y mensajería instantánea','Telefonía fija, telefonía móvil y acceso a Internet','Contenido de llamadas, mensajes de texto e historial de navegación','Datos bancarios, sanitarios y fiscales'],'UD1 (pág. 17): datos necesarios para la trazabilidad origen-destino.'],
+        [1,0,2,'¿Cuál es el plazo general de conservación de datos por los operadores según la UD1?',['Veinticuatro meses (ampliable hasta cinco años si lo pide la propia operadora)','Seis meses (sin posibilidad de ampliación)','Doce meses (oscilando entre 6 meses y 2 años en casos concretos)','Tres meses (prorrogables indefinidamente mientras el abonado siga de alta)'],'UD1 (pág. 17): finaliza a los 12 meses, con rango de 6 meses a 2 años.'],
+        [1,0,3,'¿Qué debe hacer el perito con los datos personales hallados en los equipos analizados?',['Incluirlos íntegros en un anexo del informe para que todas las partes puedan consultarlos','Borrarlos de la evidencia original en cuanto compruebe que no guardan relación con el caso','Comunicarlos a sus titulares y conservar una copia propia por si surgen reclamaciones','No publicarlos ni por error u omisión y mantener el secreto profesional'],'UD1 (pág. 16) exige secreto profesional y cuidado extremo con datos personales.'],
+        [1,0,0,'¿Qué norma española tipifica las conductas consideradas delito (estafa, daños a ficheros, intimidad)?',['Código Penal','`UNE 71505`','`RFC 3227`','LEC'],'UD1 (pág. 17): el Código Penal concentra los delitos en España.'],
+        [1,1,1,'¿Qué precisó el Tribunal Constitucional sobre el derecho a la protección de datos (UD1)?',['Es una manifestación más del derecho a la intimidad, sin autonomía','Es un derecho fundamental distinto al de la intimidad','Es un derecho legal, pero no fundamental','Es un derecho que cede siempre ante el secreto de las comunicaciones'],'UD1 (pág. 16): lo configura como derecho fundamental independiente de la intimidad.'],
+        [1,1,2,'¿Qué incluye el nivel MEDIO de seguridad de protección de datos según la UD1?',['Básico + datos de salud, ideología, religión, creencias, origen racial y vida sexual tratados con cualquier finalidad','Nombre, apellidos, domicilio, teléfono, correo electrónico, fotografía y otros datos identificativos de contacto','Básico + infracciones administrativas/penales, Hacienda, servicios financieros, solvencia y evaluación de personalidad','Básico + violencia de género, datos genéticos y biométricos, menores de edad y datos de localización del abonado'],'UD1 (pág. 16) enumera esas categorías exactas para nivel medio.'],
+        [1,1,3,'¿Qué datos encuadra la UD1 en el nivel ALTO de seguridad?',['Nivel básico + infracciones administrativas y penales, Hacienda Pública, servicios financieros y solvencia patrimonial','Nivel medio + nóminas, cuentas bancarias, historial crediticio, declaraciones fiscales y evaluación de la personalidad de clientes','Nivel básico + nombre, DNI, dirección, teléfono, imagen y firma de empleados públicos y cargos de la Administración','Nivel medio + ideología, religión, creencias, origen racial, salud o vida sexual para fines policiales y violencia de género'],'UD1 (pág. 16) define así el nivel alto sobre el medio.'],
+        [1,1,0,'¿Qué norma cita literalmente la UD1 (pág. 16) como «última publicación» en protección de datos iniciada en 1999?',['Ley Orgánica 7/2021, de 26 de mayo','Ley Orgánica 3/2018, de 5 de diciembre','Ley Orgánica 15/1999, de 13 de diciembre','Real Decreto 1720/2007, de 21 de diciembre'],'UD1 (pág. 16): LO 7/2021 sobre datos tratados para fines policiales y penales.'],
+        [1,1,1,'¿Qué obligación corresponde al «responsable del fichero» según la UD1?',['Elegir las herramientas forenses y clonar los soportes cuando se produzca un incidente de seguridad','Asegurar origen, permisos, garantías mínimas de seguridad y borrado cuando proceda legalmente','Publicar el fichero para que los interesados lo verifiquen','Custodiar las copias de seguridad sin intervenir en el origen de los datos ni en los permisos de acceso'],'UD1 (pág. 16): es quien tiene el máximo poder sobre el fichero.'],
+        [1,1,2,'¿Qué datos cubre la Directiva 2006/24/CE tal como recoge la UD1?',['Contenido íntegro de llamadas y correos, junto con la identificación de los interlocutores','Datos de navegación y páginas visitadas, incluido el contenido descargado por el abonado','Datos de tráfico, localización e identificación del abonado, pero NO el contenido','Datos bancarios y de facturación, pero NO los de tráfico'],'UD1 (pág. 18): excluye expresamente el contenido de las comunicaciones.'],
+        [1,1,3,'¿Qué establece la Directiva 2013/40/UE según la UD1?',['Obligaciones de los operadores sobre conservación de datos de tráfico y localización para investigar delitos graves','Principios, derechos del interesado y obligaciones del responsable en el tratamiento de datos personales en la Unión','Requisitos técnicos de los laboratorios forenses y formatos comunes de imagen para el intercambio de pruebas','Normas mínimas sobre delitos/sanciones por ataques contra sistemas de información y cooperación europea'],'UD1 (págs. 18–19): prevención y cooperación judicial/policial europea.'],
+        [1,1,0,'¿Qué tres organismos europeos cita la UD1 junto a la Directiva 2013/40/UE?',['Eurojust, Europol (Centro Europeo contra la Ciberdelincuencia) y ENISA','Interpol (Complejo Mundial para la Innovación), CERN y Banco Central Europeo','Eurostat, Frontex (Agencia Europea de la Guardia de Fronteras) y Consejo de Europa','ENAC, INCIBE (Instituto Nacional de Ciberseguridad) y CCN-CERT'],'UD1 (pág. 19) lista Eurojust, Europol y ENISA.'],
+        [1,1,1,'¿Qué delitos recogen los arts. 205, 208 y 211 del CP en el listado de la UD1?',['Delitos contra la intimidad: descubrimiento y revelación de secretos','Delitos contra el honor: calumnias (205) e injurias (208)','Delitos de falsedad: documentos públicos, oficiales y mercantiles','Delitos contra la propiedad intelectual: copia y distribución de obras'],'UD1 (pág. 17) agrupa calumnias (205) e injurias (208) bajo el art. 211.'],
+        [1,2,2,'Según el listado del CP de la UD1, ¿qué artículo tipifica los daños a ficheros informáticos?',['Art. 248.2','Art. 256.1','Art. 264.2','Art. 270.1'],'UD1 (pág. 17): 264.2 daños a ficheros; 248.2 estafa; 256 terminales; 270 propiedad intelectual/industrial.'],
+        [1,2,3,'¿Qué pareja delito-artículo es EXACTA según la UD1 (págs. 17–18)?',['Uso ilegal de terminales: art. 197 del Código Penal','Apropiación indebida en el entorno digital: art. 468.3','Delitos contra la intimidad de las personas: art. 255','Espionaje informático de secretos de empresa: art. 278/280'],'UD1: intimidad 197, apropiación 252, defraudación 255, terminales 256, alejamiento 468.3.'],
+        [1,2,0,'¿Qué artículo del CP asocia la UD1 a «protección de la contraseña»?',['Art. 414.2','Art. 197.1','Art. 278.3','Art. 415.2'],'UD1 (pág. 18) cita literalmente: Protección de la contraseña (art. 414.2).'],
+        [1,2,1,'¿Qué rangos del CP cita la UD1 para falsedad documental e infidelidad en la custodia?',['Falsedad documental: arts. 417–423; infidelidad en la custodia: arts. 278–280','Falsedad documental: arts. 390–400; infidelidad en la custodia: arts. 413–416','Falsedad documental: arts. 335–352; infidelidad en la custodia: arts. 458–460','Falsedad documental: arts. 205–211; infidelidad en la custodia: arts. 186–189'],'UD1 (pág. 18) los agrupa bajo delitos documentales; 417–423 son revelación de secretos para su venta.'],
+        [1,2,2,'¿Qué artículos cita la UD1 para apología del delito y apología del genocidio?',['Concepto: art. 197.1 párrafo 2º; genocidio: art. 510.2','Concepto: art. 205.1 párrafo 2º; genocidio: art. 415.2','Concepto: art. 18.1 párrafo 2º; genocidio: art. 608.2','Concepto: art. 458.1 párrafo 2º; genocidio: art. 264.2'],'UD1 (pág. 17) recoge ambos en el apartado de apología del delito.'],
+        [1,2,3,'¿Qué artículos recoge la UD1 para quebrantamiento de alejamiento y delitos contra la intimidad?',['Quebrantamiento de alejamiento: art. 252; intimidad: art. 270','Quebrantamiento de alejamiento: art. 211; intimidad: art. 264.2','Quebrantamiento de alejamiento: art. 414.2; intimidad: art. 208','Quebrantamiento de alejamiento: art. 468.3; intimidad: art. 197'],'UD1 (págs. 17–18): intimidad (197) y quebrantamiento de alejamiento (468.3).'],
+        [1,2,0,'¿Qué artículos del CP incluye la UD1 en corrupción de menores?',['Exhibicionismo/provocación: art. 186; prostitución: arts. 187 y 189.1','Exhibicionismo/provocación: art. 205; prostitución: arts. 208 y 211','Exhibicionismo/provocación: art. 255; prostitución: arts. 256 y 264.2','Exhibicionismo/provocación: art. 413; prostitución: arts. 414.2 y 416'],'UD1 (pág. 17) cita literalmente esos artículos bajo corrupción de menores.'],
+        [1,2,1,'¿Qué fechas de promulgación indica la UD1 para la Ley 34/2002 (LSSI-CE) y la LO 7/2021?',['Ley 34/2002: 5 de diciembre; LO 7/2021: 7 de enero','Ley 34/2002: 11 de julio; LO 7/2021: 26 de mayo','Ley 34/2002: 26 de mayo; LO 7/2021: 11 de julio','Ley 34/2002: 13 de diciembre; LO 7/2021: 25 de mayo'],'UD1 (págs. 16–17). La LO 3/2018 es de 5 de diciembre y la LEC 1/2000 de 7 de enero.'],
+        [1,2,2,'¿Qué pretende armonizar la Directiva 2006/24/CE entre los Estados miembros (UD1)?',['Obligaciones de los jueces para autorizar la interceptación del contenido de las comunicaciones electrónicas','Formatos de los informes periciales y requisitos de acreditación de los laboratorios forenses de cada país','Obligaciones de los proveedores para conservar datos de tráfico/localización de cara a delitos graves','Penas mínimas para los ataques contra sistemas de información'],'UD1 (pág. 18): disponibilidad para investigación, detección y enjuiciamiento de delitos graves.'],
+
+        // BLOQUE 3 (UD1): 9 fácil, 9 medio, 9 difícil = 27
+        [2,0,0,'¿En qué década sitúa la UD1 el origen del análisis forense digital?',['Década de 1980 (FBI, Dpto. de Justicia de EEUU)','Década de 1960 (NASA, programa espacial de EEUU)','Década de 1990 (Europol, Consejo de la Unión Europea)','Década de 2000 (IETF, publicación de la RFC 3227)'],'UD1 (pág. 20): los primeros análisis electrónicos del FBI en los años 80.'],
+        [2,0,1,'¿Qué establece el Principio de intercambio o Principio de Locard (1928)?',['Que toda evidencia digital se degrada con el tiempo y pierde valor si no se analiza pronto','Que dos objetos al entrar en contacto transfieren parte de su material dejando un rastro','Que el autor de un delito siempre regresa al lugar de los hechos para eliminar sus huellas','Que una prueba solo es válida si al menos dos analistas obtienen el mismo resultado'],'UD1 (pág. 21): postulado por el Dr. Edmond Locard; todo delito deja rastro.'],
+        [2,0,2,'¿Qué cinco tipos de análisis forense clasifica la UD1?',['Hardware, software, aplicaciones web, bases de datos y correo electrónico','Preventivo, reactivo, en vivo, post mortem y de triaje','Sistemas operativos, redes, IoT, memoria volátil y en la nube','Discos duros, memorias USB, móviles, tablets y soportes ópticos'],'UD1 (ap. 6.2, pág. 22) clasifica los cinco tipos según lo que se analiza.'],
+        [2,0,3,'¿Cuál NO es una de las 4 características del análisis forense en la UD1?',['Verificable mediante registros','Reproducible por otro analista','Documentado e Independiente','Secreto sin registro de pasos'],'UD1 (págs. 22–23): verificable, reproducible, documentado e independiente.'],
+        [2,0,0,'¿Qué distingue a la evidencia física de la evidencia digital (UD1)?',['Física: soportes (discos, pendrives); digital: información almacenada en ellos','Física: información en memoria RAM; digital: información guardada en discos','Física: la incautada en el registro; digital: la copia impresa para el juicio','Física: la obtenida en persona; digital: la obtenida en remoto por la red'],'UD1 (pág. 24) diferencia el contenedor/soporte de la información electrónica.'],
+        [2,0,1,'¿Cuál es un ejemplo de evidencia digital listado en la UD1?',['Discos duros, placas base y memorias USB precintadas','Cookies del explorador, logs y captura de memoria RAM','Un teléfono móvil, su funda y el cargador original','El router, los cables de red y la etiqueta del equipo'],'UD1 (pág. 24) cita cookies, temporales, logs, eventos, imágenes/vídeos, texto y RAM.'],
+        [2,0,2,'¿Qué característica de la evidencia garantiza que sea verídica y no manipulada mediante firmas/hashes?',['Creíble','Admisible','Auténtica','Potencial'],'UD1 (pág. 24): admisible, auténtica, completa, creíble y confiable.'],
+        [2,0,3,'¿Son obligatorios por ley los estándares UNE, ISO y RFC vistos en la UD1?',['Sí; su incumplimiento invalida automáticamente el informe pericial','Sí, pero solo para los peritos judiciales designados por el juez','No, salvo las normas UNE, que tienen rango de Real Decreto','No son obligatorios, pero guían las mejores prácticas forenses'],'UD1 (pág. 26) aclara que no es obligatorio cumplirlos pero ayudan al peritaje.'],
+        [2,0,0,'¿Qué norma nacional trata los criterios para elaborar informes y dictámenes periciales TIC?',['`UNE 197010:2015`','`UNE 197001:2011`','`UNE 71505-3:2013`','`ISO/IEC 27042:2015`'],'UD1 (págs. 26 y 29): directrices específicas para redacción del informe TIC.'],
+        [2,1,1,'¿Por qué el Principio de Locard aplica también DURANTE la recogida y análisis?',['Porque el analista deja huellas físicas que deben constar en el acta','La actuación del analista puede alterar el sistema; debe minimizar modificaciones para preservar validez judicial','Porque los datos originales se transfieren al equipo del analista y este pasa a ser la evidencia principal del procedimiento','Porque el contacto entre soportes copia archivos en ambos sentidos, algo que solo se evita trabajando con el equipo apagado'],'UD1 (pág. 21): extrema cautela para mantener intactas las evidencias.'],
+        [2,1,2,'¿Qué tres estados puede tener una evidencia digital según su validez y relevancia (UD1)?',['Evidencia Digital Volátil, Evidencia Digital Persistente y Evidencia Digital Remota','Evidencia Digital Original, Evidencia Digital Clonada y Evidencia Digital Impresa','Evidencia Digital Potencial, Evidencia Digital y Evidencia Digital Legal','Evidencia Digital Admitida, Evidencia Digital Impugnada y Evidencia Digital Anulada'],'UD1 (pág. 25): desde incautada sin revisar hasta admitida por un tribunal.'],
+        [2,1,3,'Un disco duro incautado durante un registro pero aún no verificado ni analizado es:',['Evidencia Digital Legal Provisional','Evidencia Digital sin Valor Probatorio','Evidencia Digital Pendiente de Ratificar','Evidencia Digital Potencial'],'UD1 (pág. 25) pone ese mismo ejemplo para el estado potencial.'],
+        [2,1,0,'¿Cuáles son las tres partes de la multinorma `UNE 71505:2013`?',['I: Vocabulario y principios; II: Buenas prácticas GEE; III: Formatos y mecanismos técnicos','I: Identificación y recogida; II: Análisis e interpretación; III: Elaboración del informe pericial','I: El laboratorio; II: Los peritos; III: Las imágenes forenses','I: Gobierno corporativo; II: Gestión del riesgo; III: Plan de respuesta ante incidentes graves'],'UD1 (pág. 26): las tres partes de Gestión de Evidencias Electrónicas.'],
+        [2,1,1,'¿Qué exige `UNE 71506:2013` para asegurar una correcta trazabilidad?',['Informe firmado digitalmente, copia depositada ante notario, sellado de tiempo de las páginas y archivo durante diez años','Proceso documentado/reproducible/repetible, cadena de custodia con control de acceso e identificación de responsables','Uso exclusivo de herramientas comerciales certificadas, doble analista en cada fase y validación externa del laboratorio','Proceso confidencial y acceso limitado al analista principal'],'UD1 (pág. 28) define esos tres requisitos para garantizar trazabilidad.'],
+        [2,1,2,'En `ISO/IEC 27037:2012` (ICAP), ¿quiénes son DEFR y DES?',['DEFR: jueces que autorizan la recogida de pruebas; DES: secretarios judiciales que dan fe de su contenido','DEFR: especialistas que analizan la evidencia en el laboratorio; DES: primeros intervinientes en la escena','DEFR: primeros intervinientes en la escena; DES: especialistas que analizan la evidencia ya asegurada','DEFR: formatos de imagen forense de los discos; DES: algoritmos que cifran las copias antes de su traslado'],'UD1 (pág. 30): Digital Evidence First Responders y Digital Evidence Specialists.'],
+        [2,1,3,'¿Qué fase y qué cuatro aspectos cubre `ISO/IEC 27042:2015`?',['Identificación y recogida en la escena: relevancia, confiabilidad, suficiencia y auditabilidad','Preservación y traslado de soportes: integridad, confidencialidad, disponibilidad y trazabilidad','Presentación del informe ante el tribunal: claridad, concisión, objetividad y firma del perito','Análisis e interpretación en laboratorio: continuidad, validez, reproducibilidad y repetibilidad'],'UD1 (pág. 31) dedica `ISO/IEC 27042:2015` al análisis en laboratorios.'],
+        [2,1,0,'¿A quién se dirige principalmente `ISO/IEC 30121:2015`?',['A organizaciones y sus líderes (propietarios, directores, socios y ejecutivos)','A los primeros intervinientes que recogen y embalan los dispositivos en la escena','A los laboratorios que buscan acreditarse','A los jueces y fiscales que deben valorar la admisibilidad de las pruebas digitales'],'UD1 (pág. 34): marco estratégico de gobernanza del riesgo forense digital.'],
+        [2,1,1,'¿Qué diferencia «reproducible» de «verificable» en el análisis forense (UD1)?',['Reproducible: el mismo analista repite el proceso con el mismo equipo y en el mismo lugar; Verificable: un juez firma las conclusiones','Reproducible: otro analista con mismas evidencias/herramientas logra igual resultado; Verificable: conclusiones contrastables con logs/metadatos','Reproducible: se pueden sacar tantas copias impresas del informe como partes haya; Verificable: cada copia lleva la firma del perito','Reproducible: las conclusiones se contrastan con logs y metadatos; Verificable: otro analista repite el proceso y obtiene igual resultado'],'UD1 (pág. 22) distingue ambos principios con ejemplos concretos.'],
+        [2,2,2,'¿Cuál es el orden exacto de las 6 fases del ciclo de vida en `UNE 71505:2013`?',['1. Identificación, 2. Recogida, 3. Adquisición, 4. Preservación, 5. Análisis, 6. Presentación','1. Preparación, 2. Inicialización, 3. Adquisición, 4. Investigación, 5. Informe, 6. Cierre','1. Generación, 2. Almacenamiento, 3. Transmisión, 4. Recuperación, 5. Tratamiento, 6. Comunicación','1. Generación, 2. Transmisión, 3. Almacenamiento, 4. Tratamiento, 5. Recuperación, 6. Destrucción'],'UD1 (pág. 27) grafica exactamente esas 6 fases secuenciales.'],
+        [2,2,3,'¿Qué elemento NO es una de las 6 secciones del informe pericial del Anexo A de `UNE 71506:2013`?',['Asunto del encargo y relación detallada de las evidencias recibidas','Resolución o estudios efectuados sobre las evidencias','Situación final de las evidencias, conclusiones y anexos','Presupuesto de defensa y honorarios del abogado'],'UD1 (pág. 29) lista asunto, evidencias, estudios, situación final, conclusiones y anexos.'],
+        [2,2,0,'¿En qué norma general de informes periciales se basa `UNE 197010:2015`?',['`UNE 197001:2011`','`UNE 197002:2015`','`UNE 71506:2013`','`UNE 66001:2009`'],'UD1 (pág. 29): `UNE 197010:2015` concreta para TIC la norma `UNE 197001:2011`.'],
+        [2,2,1,'¿Qué cuatro bloques integran el modelo armonizado de `ISO/IEC 27043:2015`?',['Identificación y Recogida, Adquisición, Análisis e Interpretación, y Presentación de resultados','Readiness (Preparación), Inicialización, Adquisición e Investigación, y Procesos concurrentes','Generación y Almacenamiento, Transmisión, Recuperación, y Tratamiento y Comunicación','Planificación (Plan), Ejecución (Do), Verificación (Check) y Actuación o mejora (Act)'],'UD1 (págs. 32–33): los procesos concurrentes abarcan documentación, comunicación y decisiones.'],
+        [2,2,2,'¿Qué exige `ISO/IEC 27042:2015` si se emplean nuevos métodos de análisis no previstos previamente?',['Validarlo antes ante un organismo certificador','Descartar sus resultados del informe final','Demostrar que el método se ajusta al propósito','Obtener la autorización expresa de ambas partes'],'UD1 (págs. 31–32) admite nuevos métodos si se justifica su idoneidad.'],
+        [2,2,3,'¿Qué dos principios legales condicionan la admisibilidad en `ISO/IEC 27043:2015` y qué norma cita para borrado seguro?',['Confidencialidad e Integridad; borrado seguro según la norma `ISO/IEC 27001` de gestión de la seguridad','Proporcionalidad y Necesidad; borrado seguro según la norma `ISO/IEC 27037` de identificación y recogida','Legalidad y Contradicción; borrado seguro según la norma `ISO/IEC 30121` de gobernanza del riesgo forense','Relevancia y Autenticidad; borrado seguro `ISO/IEC 27040` (`ISO/EC 27040` en apuntes)'],'UD1 (pág. 33) cita ambos principios y el estándar de borrado seguro.'],
+        [2,2,0,'¿Qué tres elementos engloba la «Confiabilidad» en `UNE 71505:2013` (UD1)?',['Autenticación e integridad, disponibilidad, y cumplimiento y gestión','Confidencialidad y anonimato, rapidez, y coste y escalabilidad','Identificación y recogida, análisis, y presentación y archivo','Relevancia y suficiencia, repetibilidad, y auditoría y certificación'],'UD1 (pág. 27) desglosa esos tres subconceptos dentro de confiabilidad.'],
+        [2,2,1,'¿Qué pregunta NO aparece entre las 7 preguntas clave del análisis forense en la UD1 (pág. 21)?',['¿Quién lo hizo, cuándo ocurrió y en qué lugar tuvo sitio?','¿Cuál es el precio de mercado del equipo incautado?','¿Cómo se hizo, por qué motivo y con qué medios?','¿Qué se ha alterado en el sistema analizado?'],'UD1 (pág. 21) enumera exactamente esas siete cuestiones.'],
+        [2,2,2,'¿Qué beneficio para las organizaciones destaca la UD1 respecto a `UNE 71505:2013`?',['Certificación automática de la empresa en `ISO/IEC 27001` sin necesidad de pasar ninguna auditoría externa','Exención de responsabilidad penal de los directivos por los delitos cometidos con equipos de la organización','Apoyo/protección en litigios y relación de causalidad/imputabilidad entre información y creadores/gestores','Reducción de costes al permitir que capturas de pantalla sin verificar sustituyan a las copias forenses'],'UD1 (pág. 27) resalta ambos beneficios para la GEE.'],
+
+        // BLOQUE 4 (UD2): 8 fácil, 8 medio, 8 difícil = 24
+        [3,0,0,'¿Cuál es la primera fase de la metodología de la Figura 1 de la UD2?',['Identificación de la evidencia','Adquisición de la evidencia digital','Preservación de la cadena de custodia','Autorización y análisis preliminar'],'UD2 (pág. 3): Identificación → Adquisición → Preservación → Análisis → Informe → Devolución/Fin.'],
+        [3,0,1,'¿Qué actividad transversal recorre TODAS las fases del esquema de la UD2?',['Formateo seguro','Documentación','Publicación en prensa','Compra de licencias'],'UD2 (Figura 1, pág. 3): la DOCUMENTACIÓN acompaña todo el proceso.'],
+        [3,0,2,'¿Qué frase legal cita la UD2 al iniciar la Etapa 1?',['«Lo que no se precinta, no existe»','«Quien toca la evidencia, la contamina»','«Si no se escribe, no sucedió»','«Sin copia forense no hay prueba»'],'UD2 (pág. 5) resalta el registro inicial mediante la plantilla Documento 1.'],
+        [3,0,3,'¿Qué se utiliza para aislar móviles y dispositivos inalámbricos de señales de red?',['Bolsas de celofán','Cajas de madera','Fundas de neopreno','Bolsas Faraday'],'UD2 (pág. 10) evita accesos o borrados remotos usando bolsas Faraday.'],
+        [3,0,0,'¿Qué es una evidencia digital volátil (UD2)?',['Cambia fácilmente y desaparece al apagar el equipo (RAM, caché, procesos)','Se conserva en soportes magnéticos o de estado sólido aunque se apague el equipo','Se almacena en soportes extraíbles que el usuario puede retirar y ocultar con facilidad','Se guarda en la nube y se pide al proveedor'],'UD2 (pág. 10): debe adquirirse en primer lugar.'],
+        [3,0,1,'¿Cuál es una evidencia NO volátil según la UD2?',['Memoria RAM, memoria caché y registros de la CPU','Discos duros, pendrives y tarjetas SD/microSD','Procesos en ejecución y conexiones de red activas','Sesiones abiertas, tabla ARP y portapapeles del sistema'],'UD2 (pág. 10) clasifica esos soportes como no volátiles.'],
+        [3,0,2,'Al fotografiar un equipo encendido en la Etapa 3, ¿qué debe verse nítido en la pantalla?',['El nombre del usuario activo','La versión del sistema operativo','La fecha y hora del equipo','El número de serie del equipo'],'UD2 (pág. 9): dato clave para construir la línea temporal.'],
+        [3,0,3,'¿Qué dispositivos modernos aparecen en la Etapa 2 de la UD2?',['Disquetes, cintas magnéticas, discos ZIP, CD-ROM regrabables y unidades de respaldo DAT','Solo teléfonos móviles, tablets y relojes inteligentes','Ordenadores de sobremesa, portátiles, servidores en rack, impresoras y escáneres de oficina','Drones, IoT/domótica, vehículos conectados/navegación y servicios en la nube'],'UD2 (pág. 6) enumera tanto soportes clásicos como modernos.'],
+        [3,1,0,'¿Qué debe hacerse si la fecha/hora del equipo encendido difiere de la hora real?',['Documentar el desfase respecto a la hora de referencia y la zona horaria','Sincronizar el reloj con un servidor NTP antes de iniciar la adquisición','Ajustar la hora desde la BIOS y dejar constancia de ello en el acta final','Anotar solo la hora real, ya que la del equipo carece de valor probatorio'],'UD2 (pág. 9): jamás alterar el reloj; documentar desfase y zona horaria.'],
+        [3,1,1,'¿Qué ocurre en la fase «Devolución/Fin» de la UD2?',['Se entrega el informe al cliente y se conservan indefinidamente el original y todas las copias de trabajo','Devolver evidencia autorizada, borrado seguro de copias de trabajo y cierre documentado de la CdC','Se formatea el original y se devuelve al titular sin acta','Se destruye la documentación del caso y se archivan las copias de trabajo en el equipo personal del perito'],'UD2 (pág. 4) da por finalizada la cadena de custodia tras documentar el cierre.'],
+        [3,1,2,'¿Qué elementos se citan como ejemplo de análisis en profundidad en la fase de Análisis (UD2)?',['Fotografías de la escena, plano de la sala y etiquetas','Acta de recogida, consentimiento firmado y precintos','MFT, Registro de Windows, papelera de reciclaje y red','Marca, modelo, número de serie y capacidad de los discos'],'UD2 (pág. 4): siempre garantizando repetibilidad y reproducibilidad.'],
+        [3,1,3,'¿Por qué no basta una cinta policial para asegurar una escena digital (UD2)?',['Porque la cinta policial solo tiene validez legal en procedimientos civiles y nunca en los penales','Porque los equipos deben apagarse antes de poder acordonar','Porque la escena digital no requiere control físico, sino únicamente cambiar las contraseñas de acceso','Los equipos conectados y móviles permiten acceso remoto que pone en riesgo la evidencia'],'UD2 (págs. 9–10) exige aislamiento de red y señales inalámbricas.'],
+        [3,1,0,'¿Qué tres normas ISO/IEC cita la UD2 (pág. 4) como referencia metodológica?',['`ISO/IEC 27037`, `27042` y `27043`','`ISO/IEC 27001`, `27002` y `27005`','`ISO/IEC 27035`, `27040` y `30121`','`ISO/IEC 17025`, `27017` y `27018`'],'UD2 (pág. 4): ICAP (27037), análisis (27042) e investigación de incidentes (27043).'],
+        [3,1,1,'¿Qué acción de la Etapa 4 impide acceso remoto sin eliminar la evidencia volátil?',['Apagar el equipo de forma ordenada desde el menú del sistema operativo antes de embalarlo','Desconectar el cable Ethernet o el router inalámbrico (en vez de cortar la corriente)','Desenchufar el cable de alimentación y retirar la batería para cortar cualquier conexión','Cerrar las sesiones abiertas y cambiar las contraseñas de todos los usuarios del equipo'],'UD2 (pág. 10) advierte que desenchufar borra la memoria volátil.'],
+        [3,1,2,'¿Cuándo se inicia la documentación inicial con el Documento 1 en la Etapa 1?',['Cuando la evidencia llega al laboratorio y se comienza a calcular su hash','Cuando finaliza el análisis y el perito redacta las conclusiones del informe','Cuando el cliente contacta con el perito y aporta datos sobre el incidente','Cuando el juez admite la prueba y requiere al perito para ratificarla'],'UD2 (pág. 5) sitúa el Documento 1 desde el primer contacto.'],
+        [3,1,3,'¿Por qué deben consensuarse y anotarse todas las actuaciones en la escena (UD2)?',['Porque así el perito puede facturar cada actuación','Porque lo anotado sustituye a las copias forenses si la evidencia original se llegara a perder','Porque la ley exige la firma del juez antes de tocar cualquier dispositivo de la escena','Porque cualquier acto puede tener consecuencias posteriores y alterar resultados'],'UD2 (pág. 5): no hacer nada que no esté claro.'],
+        [3,2,0,'¿Cuál es el orden clásico de 7 niveles de volatilidad (`RFC 3227`) en la UD2 (pág. 10)?',['1. Registros/caché → 2. Memoria/estado activo → 3. Info temporal → 4. Discos internos → 5. Logs del sistema → 6. Config./topología red → 7. Removibles','1. Removibles → 2. Config./topología red → 3. Logs del sistema → 4. Discos internos → 5. Info temporal → 6. Memoria/estado activo → 7. Registros/caché','1. Memoria/estado activo → 2. Registros/caché → 3. Discos internos → 4. Info temporal → 5. Config./topología red → 6. Logs del sistema → 7. Removibles','1. Registros/caché → 2. Discos internos → 3. Memoria/estado activo → 4. Logs del sistema → 5. Info temporal → 6. Removibles → 7. Config./topología red'],'Secuencia textual exacta de la Etapa 5 en la UD2 (pág. 10).'],
+        [3,2,1,'¿Qué incluye el nivel 2 del orden de volatilidad (`RFC 3227`) en la UD2?',['Archivos temporales del sistema, espacio de intercambio (swap), archivo de paginación, caché del navegador y ficheros de hibernación','Claves de cifrado en memoria, credenciales, tokens, sesiones activas, ARP/rutas, conexiones/puertos, RAM, VMs y contenedores','Discos duros internos, unidades SSD, particiones ocultas, espacio no asignado, papelera de reciclaje y copias de sombra del volumen','Registros de la CPU, memoria caché de nivel 1, 2 y 3, búferes del procesador y contadores de rendimiento del propio hardware'],'UD2 (pág. 10) enumera todos esos datos de memoria y estado activo.'],
+        [3,2,2,'¿Qué principio rige la aplicación del orden de volatilidad si cambia el escenario (UD2)?',['Seguir estrictamente los siete niveles en su orden, aunque alguno de los datos pueda perderse mientras tanto','Adquirir primero los soportes de mayor capacidad, ya que su copia requiere más tiempo que las demás fuentes','Adaptarse al escenario concreto adquiriendo primero los datos con mayor riesgo de modificación o desaparición','Apagar el equipo para estabilizar los datos y después copiarlos en el orden que resulte más cómodo al analista'],'UD2 (pág. 10) antepone el criterio de riesgo al listado genérico.'],
+        [3,2,3,'¿Por qué la fase de «Informe. Presentación» es «tan importante o más» que las anteriores (UD2)?',['Porque en ella se calculan por primera vez los hashes que garantizan la integridad de la evidencia','Porque permite corregir los errores cometidos durante la adquisición antes de acudir al juzgado','Porque a partir de ella ya no hace falta conservar el original','Debe hacer accesibles y comprensibles las conclusiones obtenidas del análisis'],'UD2 (pág. 4) destaca su valor comunicativo y probatorio.'],
+        [3,2,0,'¿Qué valoración previa se realiza en Identificación (UD2, pág. 3)?',['Evaluar el problema y determinar si se requiere acción policial y la correspondiente denuncia','Estimar los honorarios del perito y firmar el presupuesto antes de recabar datos sobre el incidente','Calcular el hash de todos los soportes y precintarlos antes de conocer en qué consiste el problema','Restaurar el servicio afectado antes de cualquier otra actuación'],'UD2 (pág. 3) sitúa esa evaluación al comienzo de la fase de identificación.'],
+        [3,2,1,'¿Qué tres tipos de procedimientos cita la Etapa 4 donde difiere el manejo de la escena digital?',['Mercantiles, laborales o tributarios','Civiles, criminales o administrativos','Judiciales, extrajudiciales o arbitrales','Preventivos, reactivos o correctivos'],'UD2 (pág. 9) menciona exactamente procedimientos civiles, criminales o administrativos.'],
+        [3,2,2,'¿Qué categoría textual agrupa medios ópticos y almacenamiento en red en la Etapa 2 (UD2, pág. 6)?',['Soportes magnéticos `SATA/IDE`','Soportes de red `LAN/WAN`','Soportes ópticos `NAS/SAN`','Soportes extraíbles `USB/SD`'],'Aparece literalmente así en la lista de la pág. 6 de la UD2.'],
+        [3,2,3,'¿Qué involucra la fase de «Adquisición» resumida en el apartado 1 de la UD2 (pág. 3)?',['Verificación de hashes, análisis de artefactos, línea temporal y correlación de eventos','Precintado, etiquetado, transporte, almacenamiento seguro y registro de transferencias','Redacción de conclusiones, anexos, firma, ratificación en sala y devolución de equipos','Autorización, reconocimiento, documentación, herramientas de obtención y recopilación'],'UD2 (pág. 3) engloba todos esos elementos previos y propios de la captura.'],
+
+        // BLOQUE 5 (UD2): 8 fácil, 8 medio, 8 difícil = 24
+        [4,0,0,'¿Por qué no debe confiarse en los programas del propio sistema investigado durante la adquisición?',['Pueden estar comprometidos; deben usarse herramientas externas en solo lectura','Porque no tienen licencia para uso pericial y su salida carece legalmente de cualquier validez','Porque consumen tanta memoria que impiden después clonar los discos duros del equipo analizado','Porque solo muestran datos cifrados e ilegibles'],'UD2 (págs. 11–12): kit preparado y sanitizado previamente.'],
+        [4,0,1,'¿Para qué sirve un bloqueador contra escritura (hardware o software)?',['Cifrar la evidencia original para que nadie más pueda leerla durante su traslado al laboratorio','Evitar cualquier modificación en la evidencia original durante su adquisición','Acelerar la copia comprimiendo los sectores vacíos del disco mientras se realiza la adquisición','Saltar los sectores dañados que detendrían el clonado'],'UD2 (pág. 12) recomienda su uso para garantizar integridad.'],
+        [4,0,2,'¿Qué herramientas capturan la memoria RAM en Microsoft Windows (UD2)?',['`LiMe`, `Linmpmem`, `Osxpmem` y `Memoryze`','`Autopsy`, `Wireshark`, `Nmap` y `KeePass`','`Winpmem`, `DumpIt`, `Magnet RAM Capture` y `FTK Imager`','`CertUtil`, `tasklist`, `netstat` y `arp`'],'UD2 (pág. 13): macOS usa `Osxpmem`/`Memoryze`; Linux usa `Linmpmem`/`LiMe`.'],
+        [4,0,3,'¿Para qué se emplea una función HASH criptográfica en informática forense?',['Cifrar la evidencia con una clave secreta de modo que solo el perito pueda recuperar después su contenido','Comprimir la imagen forense sin pérdidas para reducir su tamaño antes de entregarla al juzgado competente','Reconstruir los archivos borrados o dañados a partir de una huella de longitud variable de cada sector','Generar una huella de longitud fija que verifica integridad y detecta cambios de 1 solo bit'],'UD2 (pág. 15) también menciona firma electrónica y protección de contraseñas.'],
+        [4,0,0,'¿Qué hashes se recomiendan actualmente y cuáles son heredados en la UD2?',['Recomendados: `SHA-256`, `SHA-384`, `SHA-512`, `SHA-3`; heredados: `MD5` y `SHA-1`','Recomendados: `MD5`, `SHA-1`, `CRC32`, `NTLM`; heredados: `SHA-256` y `SHA-3`','Recomendados: `SHA-1`, `SHA-256`, `MD5`, `MD6`; heredados: `SHA-384` y `SHA-512`','Recomendados: `AES-128`, `AES-256`, `RSA`, `ECC`; heredados: `DES` y `3DES`'],'UD2 (pág. 15) indica que `MD5` y `SHA-1` no deben ser la opción principal.'],
+        [4,0,1,'¿Qué detecta `Magnet Encrypted Disk Detector` según la UD2?',['Contraseñas guardadas en navegadores y gestores, descifrándolas automáticamente antes de que se apague el equipo','Si existen particiones cifradas (BitLocker, VeraCrypt, FileVault, LUKS/dm-crypt, Android, iOS/iPadOS) antes de apagar','Si el tráfico de red saliente va cifrado (VPN, Tor, HTTPS, SSH) para identificar posibles conexiones con un atacante','Archivos ofuscados mediante esteganografía en imágenes, audios y vídeos que estén guardados en el disco analizado'],'UD2 (pág. 19): evita perder claves si el equipo cifrado está desbloqueado.'],
+        [4,0,2,'¿En qué consiste el «triaje» forense descrito en la UD2?',['Apagar el equipo y clonar todos sus discos sector a sector para analizarlos después con calma en el laboratorio','Clasificar los dispositivos incautados según su valor económico para decidir cuáles se devuelven antes al titular','Ejecutar una herramienta en un equipo encendido para adquirir/analizar ficheros concretos dejando poca huella','Pasar un antivirus al disco original antes de copiarlo'],'UD2 (pág. 20) destaca `KAPE` por su baja huella y rapidez.'],
+        [4,0,3,'¿Cuál es la diferencia entre «imagen forense» y «clonado forense» (UD2)?',['La imagen copia bit a bit en otro soporte físico (no requiere software); el clonado genera un archivo contenedor (requiere software)','La imagen solo recoge los archivos visibles para el usuario; el clonado añade además los borrados y el espacio no asignado del disco','La imagen exige apagar el equipo y usar hardware específico; el clonado se realiza siempre en caliente desde el propio sistema','La imagen guarda la copia bit a bit en un archivo (requiere software); el clonado copia en otro soporte físico similar (no requiere software)'],'UD2 (págs. 25–26): el destino del clon debe ser de igual o mayor tamaño.'],
+        [4,1,0,'¿Qué dos herramientas nativas de Windows/PowerShell permiten calcular hashes (UD2)?',['`Get-FileHash` y `CertUtil`','`Get-Hash` y `HashCalc.exe`','`sha256sum` y `md5sum`','`Get-Checksum` y `cipher`'],'UD2 (pág. 16) cita también en Linux `md5sum`, `sha256sum`, `md5deep` y `hashdeep`.'],
+        [4,1,1,'En el script volátil de Windows (UD2), ¿qué muestra `netstat -ano`?',['Adaptadores de red (`-a`), IP asignadas y puerta de enlace (`-n`) y dominios resueltos (`-o`)','Conexiones y puertos en escucha (`-a`), IP/puertos numéricos (`-n`) y PID del proceso (`-o`)','Tabla de rutas (`-a`), caché ARP de la red local (`-n`) y procesos sin conexión (`-o`)','Estadísticas por protocolo (`-a`), nombres DNS resueltos (`-n`) y usuario propietario (`-o`)'],'UD2 (pág. 18) guarda la salida en `EVIDENCIA_VOLATIL\\conexiones_red.txt`.'],
+        [4,1,2,'En `KAPE` (Eric Zimmerman), ¿cómo se diferencian `gkape.exe`/`kape.exe` y `Target`/`Module options`?',['`gkape.exe` es para Linux y `kape.exe` para Windows; `Target` procesa los resultados y `Module` selecciona los ficheros','`gkape.exe` (CLI) y `kape.exe` (GUI, «cocina» el comando); `Target` elige el disco destino y `Module` borra temporales','`gkape.exe` (GUI, «cocina» el comando) y `kape.exe` (CLI); `Target` selecciona ficheros y `Module` los procesa','`gkape.exe` adquiere la memoria RAM y `kape.exe` clona discos; `Target` calcula los hashes y `Module` firma el informe'],'UD2 (págs. 20–21): `KAPE` solo funciona en Windows.'],
+        [4,1,3,'Según la tabla de artefactos `KAPE` (UD2), ¿para qué sirven `ShellBags` y `$UsnJrnl`?',['`ShellBags`: historial de dispositivos USB conectados; `$UsnJrnl`: índice de todos los ficheros del volumen NTFS','`ShellBags`: programas ejecutados desde el menú Inicio; `$UsnJrnl`: registro de inicios de sesión de usuarios','`ShellBags`: elementos eliminados de la papelera; `$UsnJrnl`: caché de las consultas DNS realizadas por el equipo','`ShellBags`: navegación de carpetas en el Explorador; `$UsnJrnl`: diario de cambios USN de NTFS'],'UD2 (págs. 22–23) detalla ambos objetivos forenses.'],
+        [4,1,0,'¿Por qué se evita apagar Windows de forma normal antes de clonar un disco (UD2)?',['El apagado escribe muchos datos, machaca logs y permite actuar a malware; tras volátiles se desenchufa o quita la batería','El apagado normal cifra el disco automáticamente y borra la clave de recuperación; tras volátiles basta con suspender el equipo','El apagado normal vuelca la RAM sobre el espacio no asignado y destruye las particiones; se debe usar siempre el botón de reinicio','El apagado normal bloquea el disco; se clona con Windows encendido'],'UD2 (págs. 24–25): adquisición en frío (post mortem) tras capturar volátiles.'],
+        [4,1,1,'¿Qué tres operaciones internas de un SSD pueden variar sus hashes sin cambios del usuario?',['`journaling`, `defragmentation` y `swapping`','`TRIM`, `garbage collection` y `wear leveling`','`RAID striping`, `mirroring` y `hot spare`','`hibernation`, `prefetch` y `shadow copy`'],'UD2 (pág. 26): ocurren en SATA y NVMe (PCIe/M.2) con solo tener energía.'],
+        [4,1,2,'¿Qué diferencia a `EnCase 6 (.E01)` de `EnCase 7 (.Ex01)` según la UD2?',['`.E01` usa `bzip` y pone los CRCs al final del fichero; `.Ex01` comprime con `zlib` y aplica un CRC por bloque','`.E01` no admite compresión ni metadatos; `.Ex01` incorpora ambos y además permite dividir la imagen en segmentos','`.E01` comprime con `zlib` (CRC por bloque); `.Ex01` usa `bzip` y pone los CRCs al final del fichero','`.E01` es un formato abierto sin CRC de ningún tipo; `.Ex01` es propietario y calcula un único hash `MD5` global'],'UD2 (págs. 31–32): ambos son formatos testigo con metadatos y troceables.'],
+        [4,1,3,'¿Qué ventaja ofrece la clonación por HARDWARE frente al software (UD2)?',['Coste muy inferior, instalación en cualquier sistema operativo y actualizaciones gratuitas','Adquisición de la memoria RAM, triaje de artefactos y análisis automático del disco copiado','Copia solo de los archivos activos, con menor tamaño de destino y sin necesidad de bloqueador','Alta velocidad, duplicación `1 → N`, bloqueo de escritura integrado e independencia del SO'],'UD2 (pág. 27): algunos equipos además permiten cifrar el destino.'],
+        [4,2,0,'¿Qué efecto inevitable ocurre al capturar la RAM con `DumpIt` o `Magnet RAM Capture` y cómo se documenta?',['La herramienta se carga en la RAM alterando parte de ella; se anota en la bitácora (acta) e informe pericial','El sistema reinicia al cargar el controlador y se pierde la RAM; se anota solo en la etiqueta del embalaje','La herramienta bloquea en escritura toda la memoria sin modificarla; no es preciso hacerlo constar en ningún sitio','La RAM queda cifrada por la herramienta durante el volcado; se anota la clave en el consentimiento del titular'],'UD2 (págs. 14–15): ninguna requiere instalación; `DumpIt` vuelca en su mismo directorio.'],
+        [4,2,1,'¿Qué conjunto exacto de comandos usa el script volátil de Windows (UD2, pág. 18) además de `netstat -ano`?',['`ps aux`, `ip neigh`, `ip route`, `ifconfig`, `dig`','`tasklist`, `arp -a`, `route print`, `ipconfig /all`, `ipconfig /displaydns`','`dir /s`, `ping`, `tracert`, `nslookup`, `diskpart`','`whoami`, `net user`, `chkdsk`, `sfc`, `bcdedit`'],'UD2 (págs. 18–19): al finalizar debe calcularse y registrarse el hash de los ficheros.'],
+        [4,2,2,'En `KAPE`, ¿qué significan `Flush`, `%d`, `%m`, `VHD` y `VHDX` (UD2)?',['`Flush`: vacía la caché; `%d`: disco origen; `%m`: módulo usado; `VHD`: hash del volumen; `VHDX`: hash extendido','`Flush`: guarda el registro; `%d`: directorio; `%m`: minutos; `VHD`: imagen de la RAM; `VHDX`: imagen comprimida de la RAM','`Flush`: borra destino; `%d`: día; `%m`: nombre del equipo; `VHD`: disco virtual compatible con FTK Imager; `VHDX`: disco virtual','`Flush`: expulsa el USB; `%d`: dominio; `%m`: dirección MAC; `VHD`: informe en HTML; `VHDX`: informe en hoja de cálculo'],'UD2 (págs. 21 y 24) también ofrece contenedor `ZIP`, `Process VSCs`, `Deduplicate` y `SHA-1 exclusions`.'],
+        [4,2,3,'En la tabla `KAPE` (UD2, pág. 23), ¿qué contiene `RegistryHives` frente a `RegistryFiles`?',['`RegistryHives`: `NTUSER.DAT`, `UsrClass.dat`; `RegistryFiles`: `SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY`','`RegistryHives`: `$MFT`, `$LogFile`, `$UsnJrnl`, `$Boot`; `RegistryFiles`: `pagefile.sys`, `hiberfil.sys`','`RegistryHives`: `Prefetch`, `AmCache`, `SRUM`; `RegistryFiles`: `System.evtx`, `Security.evtx`','`RegistryHives`: `SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY`; `RegistryFiles`: `NTUSER.DAT`, `UsrClass.dat`'],'Sistema y cuentas frente a configuración específica del usuario.'],
+        [4,2,0,'¿Qué se recomienda al adquirir/clonar un SSD y qué cláusula debe incluir el informe (UD2, pág. 26)?',['Preferir imagen; si se clona usar destino HDD e indicar que `TRIM`/`garbage collection`/`wear leveling` impiden garantizar integridad del espacio no asignado o borrado','Preferir clonado; si se hace imagen guardarla en otro SSD e indicar que `TRIM`/`garbage collection`/`wear leveling` quedan desactivados al usar un bloqueador de escritura','Preferir copia lógica; si se clona usar un SSD idéntico e indicar que el `hash` del origen coincidirá siempre aunque el disco haya permanecido conectado a la corriente','Preferir análisis en vivo; si se clona ejecutar antes `TRIM` para limpiar el espacio libre e indicar que así queda garantizada la integridad de los datos borrados'],'UD2 (pág. 26) recoge literalmente dicha cláusula de limitación técnica.'],
+        [4,2,1,'¿Qué sintaxis exacta de `dc3dd` y `dcfldd` figura en la UD2 (pág. 28)?',['`dc3dd in=/dev/xx out=... sum=sha256 report=... -v` y `dcfldd in=/dev/xx out=... sum=sha256 sumlog=...`','`dc3dd if=/dev/xx of=... hash=sha256 log=... verb=on` y `dcfldd if=/dev/xx of=... hash=sha256 hashlog=...`','`dc3dd if=/dev/xx of=... hash=sha256 hashlog=...` y `dcfldd if=/dev/xx of=... hash=sha256 log=... verb=on`','`dc3dd --input=/dev/xx --output=... --sha256 --log=...` y `dcfldd --input=/dev/xx --output=... --sha256`'],'Fíjate en el parámetro de registro: `log=` + `verb=on` en `dc3dd` vs `hashlog=` en `dcfldd`.'],
+        [4,2,2,'¿Qué 5 secciones trae el `.txt` de metadatos de `FTK Imager` junto a una imagen RAW/DD (`.001`)?',['1. Info del perito, 2. Info del juzgado, 3. Claves de cifrado, 4. Cadena de custodia, 5. Firma digital','1. Tabla de particiones, 2. Archivos borrados, 3. Palabras clave, 4. Línea temporal, 5. Conclusiones','1. Info caso, 2. Info dispositivo, 3. Hashes calculados, 4. TimeStamps, 5. Verificación de hashes','1. Sistema operativo, 2. Usuarios, 3. Programas instalados, 4. Conexiones de red, 5. Registro de eventos'],'UD2 (págs. 29–30) enumera esas cinco secciones exactas.'],
+        [4,2,3,'¿En qué difieren `AFF`, `AFD` y `AFM`, y qué programas soportan `AFF4` según la UD2?',['`AFF`: metadatos + evidencia en varios; `AFD`: evidencia y metadatos separados; `AFM`: todo en un fichero; `AFF4`: `Autopsy`, `Wireshark`, `Volatility Framework`','`AFF`: evidencia sin metadatos; `AFD`: imagen dividida y cifrada obligatoriamente; `AFM`: solo metadatos sin evidencia; `AFF4`: `EnCase 6`, `dc3dd`, `dcfldd`, `Guymager`','`AFF`: formato propietario de EnCase; `AFD`: volcado exclusivo de memoria RAM; `AFM`: imagen de dispositivos móviles; `AFF4`: `KAPE`, `DumpIt`, `Magnet RAM Capture`','`AFF`: todo en un fichero; `AFD`: metadatos + evidencia en varios; `AFM`: evidencia y metadatos separados; `AFF4`: `X-Ways Forensics`, `Magnet Axiom`, `Evimetry Community`'],'UD2 (pág. 32): `AFF` soporta compresión, cifrado y firma digital.'],
+
+        // BLOQUE 6 (UD2): 8 fácil, 8 medio, 8 difícil = 24
+        [5,0,0,'¿Sobre qué debe hacerse siempre que sea posible el análisis forense (UD2)?',['Sobre una copia de trabajo adquirida forensemente, manipulando el original lo mínimo posible','Sobre el soporte original conectado sin bloqueador, para que los resultados reflejen su estado real','Sobre una copia lógica de las carpetas del usuario, descartando el resto para agilizar el trabajo','Sobre el equipo encendido del investigado, usando las aplicaciones que ya tenga instaladas'],'UD2 (pág. 33) protege así la integridad de la prueba original.'],
+        [5,0,1,'¿Qué es la Cadena de Custodia (CdC) según la UD2?',['Procedimiento técnico de clonado y cálculo de hashes que permite trabajar sobre copias sin necesidad de conservar la evidencia original','Protocolo de actuación y documentación que registra todo el ciclo de vida de la evidencia garantizando identidad, integridad y trazabilidad','Documento que firma el titular del dispositivo para autorizar el acceso a sus datos y delimitar el alcance del análisis pericial solicitado','Registro interno del laboratorio con las herramientas y licencias utilizadas, sus versiones y las validaciones realizadas en cada caso'],'UD2 (pág. 35): desde la localización y recogida hasta la devolución o destrucción.'],
+        [5,0,2,'¿Contra qué factores debe proteger el embalaje físico de una evidencia (UD2)?',['Únicamente golpes y caídas, puesto que los soportes modernos no se ven afectados por el ambiente','Miradas de terceros, para lo cual basta un envoltorio opaco sin precinto ni etiqueta identificativa','Golpes, humedad, electricidad estática, temperaturas inadecuadas y, según caso, señales inalámbricas','Accesos remotos, empleando siempre la misma bolsa Faraday sea cual sea el tipo de dispositivo'],'UD2 (pág. 34): el embalaje se adapta al tipo y estado de cada dispositivo.'],
+        [5,0,3,'¿Qué es el «Documento 1» de los Anexos de la UD2?',['Formulario de registro de la cadena de custodia','Acta de obtención de las evidencias digitales','Consentimiento de acceso para el análisis pericial','Informe sobre el incidente de seguridad informática'],'UD2 (págs. 37–38): datos del informante, empresa, tipo y descripción del incidente.'],
+        [5,0,0,'¿Qué es el «Documento 2» de los Anexos de la UD2?',['Acta de obtención de evidencias digitales','Consentimiento de acceso para el análisis pericial','Informe inicial sobre el incidente de seguridad','Formulario de cadena de custodia de evidencias'],'UD2 (págs. 39–41) registra escenario, dispositivos, herramientas, hashes y reportaje fotográfico.'],
+        [5,0,1,'¿Qué Anexo recoge el «Consentimiento de acceso para el análisis pericial»?',['Documento 1','Documento 3','Documento 2','Documento 4'],'UD2 (pág. 42): autorización del titular sobre ordenadores, pendrives, móviles o tablets.'],
+        [5,0,2,'¿Qué Anexo es el «Formulario de cadena de custodia»?',['Documento 1','Documento 2','Documento 4','Documento 3'],'UD2 (págs. 43–44): cabecera, registro de transferencias y cierre de custodia.'],
+        [5,0,3,'¿Cuál fue el fallo del «caso Anonymous» citado en la UD2 (pág. 36)?',['Condena de los 3 acusados al considerar el juez que los errores en la cadena de custodia eran meros defectos formales','Archivo provisional de la causa porque los discos se destruyeron en el ataque antes de que pudieran ser clonados','Nulidad del juicio porque el registro domiciliario y la incautación de equipos se hicieron sin autorización judicial','Absolución de los 3 acusados por romperse la cadena de custodia y no coincidir los hashes policiales con los del perito'],'Falta de precintos y custodia contaminaron la prueba según el Juzgado de lo Penal nº 3 de Gijón.'],
+        [5,1,0,'¿Qué 8 campos tiene el formato de etiqueta de cadena de custodia de la UD2 (pág. 33)?',['Fecha/hora y embalaje, Id Caso, Id Elemento, Tipo de evidencia, Lugar de recogida, Responsable, Firma y Observaciones','Marca, Modelo, Número de serie, Capacidad, Sistema operativo, Dirección IP, Dirección MAC y Hash `SHA-256`','Nº de atestado, Juzgado, Juez instructor, Abogado, Procurador, Denunciante, Investigado y Fecha del juicio','Fecha de compra, Factura, Proveedor, Garantía, Valor estimado, Propietario, Departamento y Nº de inventario'],'Listado exacto de la pág. 33 de la UD2.'],
+        [5,1,1,'¿Cuál es la finalidad de la CdC según la cita del Tribunal Supremo en la UD2?',['«Permitir que el perito sustituya la evidencia original por una copia sin documentarlo» (valor práctico)','«Garantizar la exacta identidad de lo incautado y de lo analizado» (valor instrumental)','«Demostrar por sí sola la culpabilidad de quien poseía el dispositivo incautado» (valor sustantivo)','«Asegurar que solo la policía pueda analizar las evidencias de cualquier procedimiento» (valor formal)'],'UD2 (pág. 35): imprescindible para que la prueba no sea impugnada.'],
+        [5,1,2,'¿Qué artículo de la Constitución se consideró vulnerado en el caso Anonymous (UD2)?',['Art. 18.3 de la CE (secreto de las comunicaciones)','Art. 17 de la CE (derecho a la libertad y seguridad)','Art. 24 de la CE (tutela judicial efectiva)','Art. 25 de la CE (principio de legalidad penal)'],'UD2 (pág. 36): las pruebas alteradas vulneraron la tutela judicial efectiva.'],
+        [5,1,3,'¿Qué pregunta cerrada SÍ/NO aparece en el Documento 1 tras la descripción del incidente?',['¿Se ha presentado ya denuncia ante la policía? (SI / NO)','¿Existe copia de seguridad de los datos? (SI / NO)','¿Se ha apagado el equipo afectado? (SI / NO)','¿El incidente aún está en progreso? (SI / NO)'],'UD2 (pág. 38) cierra la descripción con esa comprobación operativa.'],
+        [5,1,0,'¿Qué tres firmas cierran el Documento 2 (Acta de obtención de evidencias digitales)?',['Investigador forense, perito forense informático y responsable de la empresa','Juez instructor, secretario judicial y abogado de la parte denunciante','Perito de parte, perito de la contraparte y agente de policía judicial','Titular del dispositivo, notario y responsable de seguridad del proveedor'],'UD2 (pág. 41) incluye además fecha y hora de fin de la intervención.'],
+        [5,1,1,'¿Qué norma y artículo cita literalmente el Documento 3 (UD2, pág. 42) para el consentimiento?',['Art. 18.3 de la Constitución Española, sobre secreto de las comunicaciones','Art. 6.1 de la LO 3/2018, de 5 de diciembre de 2018 (LOPDGDD)','Art. 7.2 de la LO 7/2021, de 26 de mayo de 2021, sobre fines policiales','Art. 340.1 de la Ley 1/2000, de 7 de enero (LEC), sobre peritos'],'Tal y como figura textualmente en la pág. 42 de la UD2.'],
+        [5,1,2,'¿Qué 6 casillas de «Tipo de evidencia» aparecen en la cabecera del Documento 4?',['Memoria RAM, Disco SSD, Tarjeta SD, CD/DVD, Servidor y Otros','Ordenador, Portátil, Tablet, Smartwatch, Dron y Otros','Disco Duro, Pendrive, Imagen Forense, Clonado Forense, Teléfono y Otros','Archivo, Carpeta, Correo, Registro, Volcado de red y Otros'],'UD2 (pág. 43) lista esas seis categorías exactas.'],
+        [5,1,3,'¿Qué permite reconstruir la Cadena de Custodia según los 9 puntos de la UD2 (pág. 35)?',['Quién es el propietario del equipo, cuánto costó, dónde se compró, qué garantía tiene, qué software incluye y cuándo se renovará','Qué contiene cada fichero, quién lo creó, qué delito acredita, qué pena corresponde al autor y qué indemnización puede reclamarse','Quién redactó el informe, qué honorarios percibió, qué juzgado lo admitió, cuándo se celebró la vista y cuál fue la sentencia','Dónde/cómo/cuándo/quién recogió la prueba, actuaciones, accesos, almacenamiento, cada transferencia y su devolución o destrucción'],'Garantiza el recorrido íntegro y documentado de la evidencia.'],
+        [5,2,0,'¿Qué datos técnicos registra cada dispositivo en el Documento 2 (págs. 39–40)?',['Nº evidencia, marca, modelo, serie, conexión (`SATA`/`NVMe`/`USB`/`USB-C`/`Thunderbolt`/red/otro), material (pasta/goma/metálico), ubicación, IP, SO, encargado y condiciones','Nº de factura, proveedor, fecha de compra, garantía, precio, valor de reposición, departamento, centro de coste, número de inventario, licencias instaladas y fecha de baja prevista','Nº evidencia, hash `MD5`, hash `SHA-1`, hash `SHA-256`, tamaño en bytes, número de sectores, tabla de particiones, sistema de ficheros, archivos borrados y claves de cifrado halladas','Nombre del equipo, dominio, usuarios, contraseñas, programas instalados, historial de navegación, correos, contactos, conexiones recientes, registro de eventos y puertos abiertos'],'Incluye además DNI, cargo y móvil de la persona encargada del dispositivo.'],
+        [5,2,1,'¿Qué dos tablas intermedias incluye el Documento 2 en la pág. 40 de la UD2?',['«Honorarios y gastos periciales» (concepto, importe, IVA) y «Calendario de actuaciones» (fecha, lugar, asistentes, firma)','«Técnicas y herramientas forenses empleadas» (Herramientas/HASH) y «Recogida evidencias» (inicio, fin, descripción, HASH)','«Transferencia de custodia» (de, para, motivo, lugar) y «Cierre de custodia» (entregada a, fecha, firma, ubicación actual)','«Características del equipo» (marca, modelo, SO, contraseña) y «Copias de seguridad» (existencia, ubicación, fecha)'],'Además incluye «Observaciones» antes del reportaje fotográfico.'],
+        [5,2,2,'¿Qué campos pide el apartado «CARACTERÍSTICAS DEL EQUIPO» en el Documento 3 (pág. 42)?',['Dirección IP, dirección MAC, dominio, proveedor de Internet, router, puertos abiertos y contraseña de la red wifi','Precio de compra, fecha de adquisición, número de factura, proveedor, garantía en vigor y seguro contratado','Marca/modelo, nº serie, SO (7 opciones), contraseña/usuario/PIN y si existen copias de seguridad y dónde están','Tipo de embalaje, número de precinto, hash `SHA-256`, herramienta de clonado, fecha, hora y firma del custodio'],'Las 7 casillas de SO son Windows, MacOS, GNU/Linux, Android, iOS, iPadOS y Otro.'],
+        [5,2,3,'¿Qué 8 columnas componen el «REGISTRO DE TRANSFERENCIA / CUSTODIA» del Documento 4 (pág. 43)?',['Nº, Marca, Modelo, Nº de serie, Capacidad, Conexión, Sistema operativo, Dirección IP, Herramienta empleada y Hash resultante','Nº, Hora de inicio, Hora de fin, Técnica aplicada, Herramienta, Versión, Comando ejecutado, Resultado, Hash y Observaciones','Nº, Juzgado, Procedimiento, Perito designado, Parte solicitante, Fecha del encargo, Fecha de ratificación y Sentencia (S/N)','Nº, Fecha/Hora, De (Nombre/Cargo/Firma), Para (Nombre/Cargo/Firma), Motivo/Finalidad, Lugar origen, Lugar destino y Verificación (S/N)'],'Permite auditar cada traspaso físico o lógico de la evidencia.'],
+        [5,2,0,'¿Qué 4 datos figuran en el recuadro «CIERRE DE CUSTODIA» del Documento 4 (pág. 44)?',['Evidencia entregada a, Fecha/Hora, Firma del custodio final y Ubicación actual','Marca y modelo, Número de serie, Capacidad del soporte y Sistema de ficheros','Hash `SHA-256` final, Herramienta empleada, Versión utilizada y Tamaño de la imagen','Número de sentencia, Juzgado competente, Fecha del fallo y Firma del perito'],'Cierra formalmente la cadena de custodia al finalizar el caso.'],
+        [5,2,1,'¿Qué juzgado, fecha y organismo atacado figuran en el «caso Anonymous» de la UD2 (pág. 36)?',['Audiencia Nacional de Madrid; diciembre de 2020; ataque al Banco de España','Juzgado de lo Penal nº 3 de Gijón; mayo de 2011; ataque a la Junta Electoral Central','Juzgado de Instrucción nº 1 de Córdoba; enero de 2018; ataque a la Dirección General de Tráfico','Juzgado de lo Penal nº 2 de Oviedo; junio de 2012; ataque a la Agencia Tributaria'],'Los 3 acusados fueron absueltos por ruptura de la cadena de custodia.'],
+        [5,2,2,'¿Qué tipos de incidente aparecen como casillas marcables en el Documento 1 (pág. 37)?',['Incendio en el CPD, inundación, corte de suministro eléctrico, avería de climatización y robo de mobiliario de oficina','Caída de la línea telefónica, fin de licencia de software, falta de tóner, fallo de impresora y actualización pendiente','Ataque a servicio cloud, incidente IoT, ingeniería social, divulgación de info personal y uso indebido de correo corporativo','Incumplimiento de horario, baja de un empleado, impago de factura, cambio de proveedor y reclamación de un cliente'],'UD2 (pág. 37) recoge 14 opciones más «Otro:».'],
+        [5,2,3,'¿Qué casilla SÍ/NO acompaña a la cabecera del Documento 4 (pág. 43)?',['Copia Verificada (Sí / No)','Orden Judicial Previa (Sí / No)','Precinto Intacto (Sí / No)','Consentimiento Requerido (Sí / No)'],'Se ubica junto a responsable de adquisición, embalaje, capacidad, herramienta y hash(es).']
+      ];
+
+      const QUESTION_BANK = RAW_QUESTIONS.map((q, idx) => ({
+        id: idx + 1,
+        bloque: BLOCK_ORDER[q[0]],
+        dificultad: DIFF_KEYS[q[1]],
+        correcta: q[2],
+        pregunta: q[3],
+        opciones: q[4],
+        explicacion: q[5]
+      }));
+
+      const DIFFICULTY_META = {
+        facil: { label: 'Fácil', pillClass: 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300' },
+        medio: { label: 'Medio', pillClass: 'bg-amber-500/15 border-amber-500/35 text-amber-300' },
+        dificil: { label: 'Difícil', pillClass: 'bg-rose-500/15 border-rose-500/35 text-rose-300' },
+        mixto: { label: 'Mixto', pillClass: 'bg-violet-500/15 border-violet-500/35 text-violet-300' }
+      };
+
+      const EXAM_SIZE = 50;
+      const HISTORY_LIMIT = 500;
+      const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+      const STORAGE_KEY = 'ud1_ud2_afi_state_v1';
+
+      let persistentState = {
+        errorIds: [],
+        masteredIds: [],
+        history: [],
+        config: { difficulty: 'medio', correction: 'end', penalty: 'none', timer: 'none' }
+      };
+
+      let currentView = 'home';
+      let modalConfirmCallback = null;
+      let examState = {
+        active: false, mode: 'full', blockName: null, modeLabel: '',
+        questions: [], answers: [], flagged: [], locked: [], currentIndex: 0,
+        configSnapshot: null, startedAt: 0, elapsedSeconds: 0, remainingSeconds: 0, timerInterval: null
+      };
+      let lastResults = null;
+      let activeReviewFilter = 'all';
+
+      function escapeHTML(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function formatTextWithCode(str) {
+        return escapeHTML(str).replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-cyan-300 font-mono text-[0.9em]">$1</code>');
+      }
+      function shuffleArray(array) {
+        const copy = array.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+      function formatSeconds(totalSeconds) {
+        const safe = Math.max(0, Math.floor(totalSeconds));
+        return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
+      }
+      function savePersistentState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(persistentState)); }
+        catch (err) { console.warn('No se pudo guardar en localStorage:', err); }
+      }
+      function loadPersistentState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          const validIds = new Set(QUESTION_BANK.map(q => q.id));
+          if (Array.isArray(parsed.errorIds)) persistentState.errorIds = [...new Set(parsed.errorIds.filter(id => validIds.has(id)))];
+          if (Array.isArray(parsed.masteredIds)) persistentState.masteredIds = [...new Set(parsed.masteredIds.filter(id => validIds.has(id)))];
+          if (Array.isArray(parsed.history)) persistentState.history = parsed.history.slice(0, HISTORY_LIMIT);
+          if (parsed.config && typeof parsed.config === 'object') {
+            const validDiffs = ['facil', 'medio', 'dificil', 'mixto'];
+            persistentState.config = {
+              difficulty: validDiffs.includes(parsed.config.difficulty) ? parsed.config.difficulty : 'medio',
+              correction: parsed.config.correction === 'immediate' ? 'immediate' : 'end',
+              penalty: parsed.config.penalty === 'third' ? 'third' : 'none',
+              timer: (parsed.config.timer === '50' || parsed.config.timer === '30') ? '50' : 'none'
+            };
+          }
+          savePersistentState();
+        } catch (err) { console.warn('No se pudo cargar localStorage:', err); }
+      }
+      function prepareQuestionInstance(rawQuestion) {
+        const shuffled = shuffleArray(rawQuestion.opciones.map((text, idx) => ({ text, isCorrect: idx === rawQuestion.correcta })));
+        return {
+          id: rawQuestion.id, bloque: rawQuestion.bloque, dificultad: rawQuestion.dificultad,
+          pregunta: rawQuestion.pregunta, opciones: shuffled.map(o => o.text),
+          correcta: shuffled.findIndex(o => o.isCorrect), explicacion: rawQuestion.explicacion
+        };
+      }
+
+      function showModal({ title, message, confirmText = 'Aceptar', cancelText = 'Cancelar', hideCancel = false, tone = 'cyan', onConfirm = null }) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalMessage').textContent = message;
+        const confirmBtn = document.getElementById('modalConfirmBtn');
+        const cancelBtn = document.getElementById('modalCancelBtn');
+        confirmBtn.textContent = confirmText;
+        cancelBtn.textContent = cancelText;
+        cancelBtn.classList.toggle('hidden', Boolean(hideCancel));
+        const tones = {
+          cyan: 'bg-cyan-500 hover:bg-cyan-400 text-slate-950',
+          rose: 'bg-rose-500 hover:bg-rose-400 text-white',
+          emerald: 'bg-emerald-500 hover:bg-emerald-400 text-slate-950',
+          amber: 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+        };
+        confirmBtn.className = `px-4 py-2 rounded-xl font-bold text-sm transition-colors ${tones[tone] || tones.cyan}`;
+        modalConfirmCallback = onConfirm;
+        document.getElementById('customModal').classList.remove('hidden');
+      }
+      function hideModal() {
+        document.getElementById('customModal').classList.add('hidden');
+        modalConfirmCallback = null;
+      }
+
+      function switchView(viewName) {
+        currentView = viewName;
+        document.getElementById('viewHome').classList.toggle('hidden', viewName !== 'home');
+        document.getElementById('viewExam').classList.toggle('hidden', viewName !== 'exam');
+        document.getElementById('viewResults').classList.toggle('hidden', viewName !== 'results');
+        const exitBtn = document.getElementById('btnExitToHome');
+        exitBtn.classList.toggle('hidden', viewName === 'home');
+        exitBtn.classList.toggle('inline-flex', viewName !== 'home');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      function requestReturnHome() {
+        if (currentView === 'exam' && examState.active) {
+          showModal({
+            title: '¿Abandonar el examen en curso?',
+            message: 'Si vuelves al inicio ahora, perderás el progreso de este intento sin guardarlo en el historial.',
+            confirmText: 'Sí, salir', cancelText: 'Seguir con el examen', tone: 'rose',
+            onConfirm: () => { stopExamTimer(); examState.active = false; renderHomeDashboard(); switchView('home'); }
+          });
+        } else { renderHomeDashboard(); switchView('home'); }
+      }
+
+      function populateBlockSelector() {
+        const select = document.getElementById('blockSelector');
+        const prev = select.value;
+        const activeDiff = persistentState.config.difficulty;
+        const diffLabel = DIFFICULTY_META[activeDiff].label;
+        select.innerHTML = '';
+        BLOCK_ORDER.forEach(blockName => {
+          const count = activeDiff === 'mixto'
+            ? QUESTION_BANK.filter(q => q.bloque === blockName).length
+            : QUESTION_BANK.filter(q => q.bloque === blockName && q.dificultad === activeDiff).length;
+          const opt = document.createElement('option');
+          opt.value = blockName;
+          opt.textContent = `${blockName} (${count} preguntas · ${diffLabel})`;
+          select.appendChild(opt);
+        });
+        if (BLOCK_ORDER.includes(prev)) select.value = prev;
+      }
+
+      function renderConfigButtons() {
+        document.querySelectorAll('.config-btn').forEach(btn => {
+          const active = persistentState.config[btn.dataset.config] === btn.dataset.value;
+          const dot = btn.querySelector('.config-dot');
+          btn.classList.toggle('bg-cyan-500/15', active);
+          btn.classList.toggle('border-cyan-500/60', active);
+          btn.classList.toggle('text-cyan-200', active);
+          btn.classList.toggle('bg-slate-950', !active);
+          btn.classList.toggle('border-slate-800', !active);
+          btn.classList.toggle('text-slate-400', !active);
+          btn.classList.toggle('hover:border-slate-700', !active);
+          if (dot) { dot.classList.toggle('bg-cyan-400', active); dot.classList.toggle('bg-slate-700', !active); }
+        });
+      }
+
+      function renderHistory() {
+        const container = document.getElementById('historyContainer');
+        if (!persistentState.history.length) {
+          container.innerHTML = '<div class="rounded-xl bg-slate-950/70 border border-slate-800/80 p-5 text-center text-sm text-slate-500">Todavía no has completado ningún examen. Cuando finalices un simulacro aparecerá aquí tu evolución.</div>';
+          return;
+        }
+        container.innerHTML = persistentState.history.slice(0, 8).map(item => {
+          const cls = item.score >= 5 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+          return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-950/80 border border-slate-800/90 rounded-xl px-4 py-3"><div class="min-w-0"><p class="text-sm font-semibold text-slate-200 truncate">${escapeHTML(item.modeLabel)}</p><p class="text-xs text-slate-500">${escapeHTML(item.date)} · ${item.correct} aciertos · ${item.incorrect} fallos · ${item.blank} en blanco</p></div><span class="px-2.5 py-1 rounded-lg border text-xs font-bold tabular-nums shrink-0 ${cls}">${Number(item.score).toFixed(2)} / 10</span></div>`;
+        }).join('');
+      }
+
+      function renderHomeDashboard() {
+        const totalExams = persistentState.history.length;
+        document.getElementById('statTotalExams').textContent = totalExams;
+        document.getElementById('statAvgScore').textContent = totalExams > 0
+          ? (persistentState.history.reduce((s, h) => s + Number(h.score || 0), 0) / totalExams).toFixed(2) : '—';
+        const pendingErrors = persistentState.errorIds.length;
+        document.getElementById('statPendingErrors').textContent = pendingErrors;
+        const mastered = persistentState.masteredIds.length;
+        document.getElementById('statMastered').textContent = mastered;
+        document.getElementById('statMasteredBar').style.width = `${Math.round((mastered / QUESTION_BANK.length) * 100)}%`;
+
+        const diffLabel = DIFFICULTY_META[persistentState.config.difficulty].label;
+        document.getElementById('btnStartFullExamText').textContent = `Comenzar examen (50 · ${diffLabel})`;
+        document.getElementById('btnStartBlockExamText').textContent = `Practicar bloque (${diffLabel})`;
+        populateBlockSelector();
+
+        const errBadge = document.getElementById('errorsCardBadge');
+        const errBtnText = document.getElementById('btnStartErrorsText');
+        const clearBtn = document.getElementById('btnClearErrorPool');
+        if (pendingErrors > 0) {
+          errBadge.textContent = `${pendingErrors} ${pendingErrors === 1 ? 'pendiente' : 'pendientes'}`;
+          errBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+          errBtnText.textContent = `Repasar errores (${Math.min(50, pendingErrors)})`;
+          clearBtn.classList.remove('hidden');
+        } else {
+          errBadge.textContent = '0 pendientes';
+          errBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700';
+          errBtnText.textContent = 'Sin errores pendientes';
+          clearBtn.classList.add('hidden');
+        }
+        renderConfigButtons();
+        renderHistory();
+      }
+
+      function stopExamTimer() {
+        if (examState.timerInterval) { clearInterval(examState.timerInterval); examState.timerInterval = null; }
+      }
+      function updateTimerUI() {
+        const badge = document.getElementById('examTimerBadge');
+        const text = document.getElementById('examTimerText');
+        if (examState.configSnapshot.timer === '50') {
+          text.textContent = formatSeconds(examState.remainingSeconds);
+          badge.className = examState.remainingSeconds <= 300
+            ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-bold text-rose-300 tabular-nums'
+            : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-200 tabular-nums';
+        } else {
+          text.textContent = formatSeconds(examState.elapsedSeconds);
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-200 tabular-nums';
+        }
+      }
+      function startExamTimer() {
+        stopExamTimer();
+        examState.elapsedSeconds = 0;
+        examState.remainingSeconds = examState.configSnapshot.timer === '50' ? 50 * 60 : 0;
+        updateTimerUI();
+        examState.timerInterval = setInterval(() => {
+          if (!examState.active) return;
+          examState.elapsedSeconds = Math.floor((Date.now() - examState.startedAt) / 1000);
+          if (examState.configSnapshot.timer === '50') {
+            examState.remainingSeconds = Math.max(0, 50 * 60 - examState.elapsedSeconds);
+            updateTimerUI();
+            if (examState.remainingSeconds <= 0) { stopExamTimer(); finalizeExam(true); }
+          } else updateTimerUI();
+        }, 1000);
+      }
+
+      function startExam(mode, blockName = null) {
+        let sourceQuestions = [];
+        let modeLabel = '';
+        const activeDiff = persistentState.config.difficulty;
+        const diffLabel = DIFFICULTY_META[activeDiff].label;
+
+        if (mode === 'full') {
+          if (activeDiff === 'mixto') {
+            const easy = shuffleArray(QUESTION_BANK.filter(q => q.dificultad === 'facil')).slice(0, 17);
+            const med = shuffleArray(QUESTION_BANK.filter(q => q.dificultad === 'medio')).slice(0, 17);
+            const hard = shuffleArray(QUESTION_BANK.filter(q => q.dificultad === 'dificil')).slice(0, 16);
+            sourceQuestions = shuffleArray([...easy, ...med, ...hard]);
+            modeLabel = 'Examen Tipo Test (50 · Nivel Mixto)';
+          } else {
+            sourceQuestions = shuffleArray(QUESTION_BANK.filter(q => q.dificultad === activeDiff)).slice(0, EXAM_SIZE);
+            modeLabel = `Examen Tipo Test (50 · Nivel ${diffLabel})`;
+          }
+        } else if (mode === 'errors') {
+          const errorPool = QUESTION_BANK.filter(q => persistentState.errorIds.includes(q.id));
+          if (!errorPool.length) {
+            showModal({ title: 'Sin errores pendientes', message: '¡Enhorabuena! No tienes preguntas falladas pendientes en tu bolsa de errores.', confirmText: 'Entendido', hideCancel: true, tone: 'cyan' });
+            return;
+          }
+          sourceQuestions = shuffleArray(errorPool).slice(0, EXAM_SIZE);
+          modeLabel = `Repaso de Errores (${sourceQuestions.length} ${sourceQuestions.length === 1 ? 'pregunta' : 'preguntas'})`;
+        } else if (mode === 'block') {
+          const targetBlock = blockName || document.getElementById('blockSelector').value;
+          const pool = activeDiff === 'mixto'
+            ? QUESTION_BANK.filter(q => q.bloque === targetBlock)
+            : QUESTION_BANK.filter(q => q.bloque === targetBlock && q.dificultad === activeDiff);
+          sourceQuestions = shuffleArray(pool);
+          modeLabel = `${targetBlock} (${diffLabel})`;
+        }
+
+        if (!sourceQuestions.length) {
+          showModal({ title: 'Sin preguntas disponibles', message: 'No se encontraron preguntas para la combinación seleccionada.', confirmText: 'Aceptar', hideCancel: true, tone: 'amber' });
+          return;
+        }
+
+        examState = {
+          active: true, mode,
+          blockName: mode === 'block' ? (blockName || document.getElementById('blockSelector').value) : null,
+          modeLabel,
+          questions: sourceQuestions.map(prepareQuestionInstance),
+          answers: new Array(sourceQuestions.length).fill(null),
+          flagged: new Array(sourceQuestions.length).fill(false),
+          locked: new Array(sourceQuestions.length).fill(false),
+          currentIndex: 0,
+          configSnapshot: { ...persistentState.config },
+          startedAt: Date.now(), elapsedSeconds: 0,
+          remainingSeconds: persistentState.config.timer === '50' ? 50 * 60 : 0,
+          timerInterval: null
+        };
+        document.getElementById('examModeTitle').textContent = examState.modeLabel;
+        renderExamConfigSummary();
+        renderCurrentQuestion();
+        renderQuestionMap();
+        switchView('exam');
+        startExamTimer();
+      }
+
+      function renderExamConfigSummary() {
+        const cfg = examState.configSnapshot;
+        const diffTxt = examState.mode === 'errors'
+          ? 'Mixta (errores guardados)'
+          : (cfg.difficulty === 'mixto' ? 'Mixto (Fácil · Medio · Difícil)' : DIFFICULTY_META[cfg.difficulty].label);
+        const corrTxt = cfg.correction === 'immediate' ? 'Corrección inmediata (Estudio)' : 'Al finalizar (Modo Real)';
+        const penTxt = cfg.penalty === 'third' ? 'Resta 1/3 (-0.33)' : 'Sin penalización';
+        const timeTxt = cfg.timer === '50' ? '50 minutos' : 'Sin límite';
+        document.getElementById('examActiveConfigInfo').innerHTML = `
+          <div class="flex justify-between gap-2"><span>Dificultad:</span><strong class="text-slate-200 text-right">${diffTxt}</strong></div>
+          <div class="flex justify-between gap-2"><span>Corrección:</span><strong class="text-slate-200 text-right">${corrTxt}</strong></div>
+          <div class="flex justify-between gap-2"><span>Penalización:</span><strong class="text-slate-200 text-right">${penTxt}</strong></div>
+          <div class="flex justify-between gap-2"><span>Tiempo:</span><strong class="text-slate-200 text-right">${timeTxt}</strong></div>`;
+      }
+
+      function renderCurrentQuestion() {
+        const idx = examState.currentIndex, total = examState.questions.length, q = examState.questions[idx];
+        const selected = examState.answers[idx], isImmediate = examState.configSnapshot.correction === 'immediate', isLocked = examState.locked[idx];
+        document.getElementById('examProgressText').textContent = `Pregunta ${idx + 1} de ${total}`;
+        document.getElementById('examProgressBar').style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
+        document.getElementById('questionNumberPill').textContent = `Pregunta #${idx + 1}`;
+        document.getElementById('questionBlockPill').textContent = q.bloque;
+        const dm = DIFFICULTY_META[q.dificultad] || DIFFICULTY_META.medio;
+        const dp = document.getElementById('questionDifficultyPill');
+        dp.textContent = dm.label;
+        dp.className = `px-2.5 py-1 rounded-lg border text-xs font-semibold ${dm.pillClass}`;
+        document.getElementById('questionText').innerHTML = formatTextWithCode(q.pregunta);
+
+        const flagBtn = document.getElementById('btnToggleFlag'), flagTxt = document.getElementById('btnToggleFlagText');
+        if (examState.flagged[idx]) {
+          flagBtn.className = 'px-3 py-1.5 rounded-xl border bg-amber-500/15 border-amber-500/40 text-amber-300 text-xs font-semibold transition-all flex items-center gap-1.5';
+          flagTxt.textContent = 'Marcada dudosa';
+        } else {
+          flagBtn.className = 'px-3 py-1.5 rounded-xl border bg-slate-950 border-slate-700 hover:border-amber-500/40 text-slate-400 hover:text-amber-300 text-xs font-semibold transition-all flex items-center gap-1.5';
+          flagTxt.textContent = 'Marcar dudosa';
+        }
+
+        const oc = document.getElementById('optionsContainer');
+        oc.innerHTML = '';
+        q.opciones.forEach((optText, optIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = isImmediate && isLocked;
+          let bc = 'w-full text-left p-4 rounded-xl border transition-all flex items-start gap-3.5 group ';
+          let lc = 'w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 border ';
+          if (isImmediate && isLocked) {
+            if (optIdx === q.correcta) { bc += 'bg-emerald-500/15 border-emerald-500/60 text-emerald-100'; lc += 'bg-emerald-500 text-slate-950 border-emerald-400'; }
+            else if (optIdx === selected) { bc += 'bg-rose-500/15 border-rose-500/60 text-rose-100'; lc += 'bg-rose-500 text-white border-rose-400'; }
+            else { bc += 'bg-slate-950/50 border-slate-800/80 text-slate-500'; lc += 'bg-slate-900 text-slate-500 border-slate-800'; }
+          } else if (selected === optIdx) {
+            bc += 'bg-cyan-500/15 border-cyan-400 text-white shadow-sm shadow-cyan-500/10'; lc += 'bg-cyan-400 text-slate-950 border-cyan-300';
+          } else {
+            bc += 'bg-slate-950/70 hover:bg-slate-800/80 border-slate-800 hover:border-slate-600 text-slate-200';
+            lc += 'bg-slate-900 text-slate-400 border-slate-700 group-hover:border-cyan-500/50 group-hover:text-cyan-300';
+          }
+          btn.className = bc;
+          btn.innerHTML = `<span class="${lc}">${OPTION_LETTERS[optIdx]}</span><span class="text-sm sm:text-base leading-relaxed">${formatTextWithCode(optText)}</span>`;
+          btn.addEventListener('click', () => selectOption(optIdx));
+          oc.appendChild(btn);
+        });
+
+        const fb = document.getElementById('immediateFeedbackBox'), ft = document.getElementById('immediateFeedbackTitle'), fx = document.getElementById('immediateFeedbackText');
+        if (isImmediate && isLocked && selected !== null) {
+          fb.classList.remove('hidden');
+          if (selected === q.correcta) {
+            fb.className = 'rounded-xl border bg-emerald-500/10 border-emerald-500/30 p-4 text-sm leading-relaxed';
+            ft.className = 'font-bold text-emerald-300 mb-1'; ft.textContent = '¡Respuesta correcta!';
+          } else {
+            fb.className = 'rounded-xl border bg-rose-500/10 border-rose-500/30 p-4 text-sm leading-relaxed';
+            ft.className = 'font-bold text-rose-300 mb-1'; ft.textContent = `Incorrecta · La opción correcta es la ${OPTION_LETTERS[q.correcta]}`;
+          }
+          fx.innerHTML = formatTextWithCode(q.explicacion);
+        } else fb.classList.add('hidden');
+
+        document.getElementById('btnPrevQuestion').disabled = idx === 0;
+        document.getElementById('btnClearAnswer').disabled = selected === null || (isImmediate && isLocked);
+        document.getElementById('btnNextQuestionText').textContent = idx === total - 1 ? 'Finalizar' : 'Siguiente';
+      }
+
+      function renderQuestionMap() {
+        const grid = document.getElementById('questionMapGrid');
+        const total = examState.questions.length;
+        const answered = examState.answers.filter(a => a !== null).length;
+        const isImmediate = examState.configSnapshot.correction === 'immediate';
+        document.getElementById('examAnsweredCounter').textContent = `${answered} / ${total} respondidas`;
+        grid.innerHTML = '';
+        examState.questions.forEach((q, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.textContent = idx + 1;
+          const ans = examState.answers[idx];
+          let cls = 'h-9 rounded-lg text-xs font-bold border transition-all relative flex items-center justify-center ';
+          if (isImmediate && examState.locked[idx] && ans !== null) cls += ans === q.correcta ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 ' : 'bg-rose-500/20 border-rose-500/50 text-rose-300 ';
+          else if (examState.flagged[idx]) cls += 'bg-amber-500/20 border-amber-400/70 text-amber-200 ';
+          else if (ans !== null) cls += 'bg-cyan-500/25 border-cyan-500/60 text-cyan-200 ';
+          else cls += 'bg-slate-800/80 border-slate-700 text-slate-400 hover:border-slate-500 ';
+          if (idx === examState.currentIndex) cls += 'ring-2 ring-cyan-400 ring-offset-2 ring-offset-slate-900 ';
+          btn.className = cls;
+          btn.addEventListener('click', () => { examState.currentIndex = idx; renderCurrentQuestion(); renderQuestionMap(); });
+          grid.appendChild(btn);
+        });
+      }
+
+      function selectOption(optIdx) {
+        if (!examState.active) return;
+        const idx = examState.currentIndex;
+        if (examState.configSnapshot.correction === 'immediate' && examState.locked[idx]) return;
+        examState.answers[idx] = optIdx;
+        if (examState.configSnapshot.correction === 'immediate') examState.locked[idx] = true;
+        renderCurrentQuestion(); renderQuestionMap();
+      }
+      function clearCurrentAnswer() {
+        if (!examState.active) return;
+        const idx = examState.currentIndex;
+        if (examState.configSnapshot.correction === 'immediate' && examState.locked[idx]) return;
+        examState.answers[idx] = null; renderCurrentQuestion(); renderQuestionMap();
+      }
+      function toggleCurrentFlag() {
+        if (!examState.active) return;
+        examState.flagged[examState.currentIndex] = !examState.flagged[examState.currentIndex];
+        renderCurrentQuestion(); renderQuestionMap();
+      }
+      function promptFinishExam() {
+        if (!examState.active) return;
+        const unanswered = examState.answers.filter(a => a === null).length;
+        const flagged = examState.flagged.filter(Boolean).length;
+        const notes = [];
+        if (unanswered) notes.push(`${unanswered} sin responder`);
+        if (flagged) notes.push(`${flagged} ${flagged === 1 ? 'marcada como dudosa' : 'marcadas como dudosas'}`);
+        showModal({
+          title: '¿Finalizar y corregir?',
+          message: notes.length ? `Tienes ${notes.join(' y ')}. ¿Quieres entregar el examen igualmente?` : 'Has respondido todas las preguntas. ¿Quieres entregar el examen?',
+          confirmText: 'Finalizar', cancelText: 'Seguir revisando', tone: 'emerald',
+          onConfirm: () => finalizeExam(false)
+        });
+      }
+
+      function getQuestionStatus(q, answer) {
+        if (answer === null) return 'blank';
+        return answer === q.correcta ? 'correct' : 'incorrect';
+      }
+
+      function finalizeExam(timeExpired) {
+        if (!examState.active) return;
+        examState.active = false;
+        stopExamTimer();
+        hideModal();
+
+        const cfg = examState.configSnapshot;
+        const errors = new Set(persistentState.errorIds);
+        const mastered = new Set(persistentState.masteredIds);
+        let correct = 0, incorrect = 0, blank = 0, resolved = 0;
+
+        const items = examState.questions.map((q, idx) => {
+          const answer = examState.answers[idx];
+          const status = getQuestionStatus(q, answer);
+          if (status === 'correct') {
+            correct += 1;
+            if (errors.delete(q.id)) resolved += 1;
+            mastered.add(q.id);
+          } else if (status === 'incorrect') {
+            incorrect += 1;
+            errors.add(q.id);
+            mastered.delete(q.id);
+          } else blank += 1;
+          return { q, answer, status, flagged: examState.flagged[idx], number: idx + 1 };
+        });
+
+        const total = items.length;
+        const penalty = cfg.penalty === 'third' ? incorrect / 3 : 0;
+        const score = Math.round((Math.max(0, correct - penalty) / total) * 1000) / 100;
+        const limit = cfg.timer === '50' ? 50 * 60 : Infinity;
+        const elapsed = Math.min(limit, Math.round((Date.now() - examState.startedAt) / 1000));
+
+        persistentState.errorIds = [...errors];
+        persistentState.masteredIds = [...mastered];
+        persistentState.history.unshift({
+          modeLabel: examState.modeLabel, score, correct, incorrect, blank,
+          date: new Date().toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+        });
+        persistentState.history = persistentState.history.slice(0, HISTORY_LIMIT);
+        savePersistentState();
+
+        lastResults = { items, total, correct, incorrect, blank, resolved, score, elapsed, timeExpired, mode: examState.mode, blockName: examState.blockName, modeLabel: examState.modeLabel };
+        activeReviewFilter = 'all';
+        renderResults();
+        switchView('results');
+      }
+
+      function renderResults() {
+        const r = lastResults;
+        const passed = r.score >= 5;
+        const badge = document.getElementById('resultsPassBadge');
+        badge.textContent = passed ? 'Aprobado' : 'Suspenso';
+        badge.className = `px-3 py-1 rounded-full text-xs font-bold border ${passed ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30'}`;
+        document.getElementById('resultsModeLabel').textContent = r.modeLabel;
+        document.getElementById('resultsSubtitle').textContent = `${r.timeExpired ? 'Se agotó el tiempo. ' : ''}Tiempo empleado: ${formatSeconds(r.elapsed)}`;
+        document.getElementById('resultsScoreValue').textContent = r.score.toFixed(2);
+        document.getElementById('resultsCorrectCount').textContent = r.correct;
+        document.getElementById('resultsIncorrectCount').textContent = r.incorrect;
+        document.getElementById('resultsBlankCount').textContent = r.blank;
+        document.getElementById('resultsResolvedErrorsCount').textContent = r.resolved;
+        document.getElementById('btnResultsPracticeErrors').classList.toggle('hidden', persistentState.errorIds.length === 0);
+        renderBlockBreakdown();
+        renderReviewList();
+      }
+
+      function renderBlockBreakdown() {
+        document.getElementById('resultsBlockBreakdown').innerHTML = BLOCK_ORDER.map(blockName => {
+          const items = lastResults.items.filter(i => i.q.bloque === blockName);
+          if (!items.length) return '';
+          const ok = items.filter(i => i.status === 'correct').length;
+          const pct = Math.round((ok / items.length) * 100);
+          const color = pct >= 70 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500';
+          return `<div><div class="flex justify-between gap-3 text-xs mb-1"><span class="text-slate-300">${escapeHTML(blockName)}</span><span class="font-bold text-slate-200 tabular-nums shrink-0">${ok} / ${items.length} · ${pct}%</span></div><div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full rounded-full ${color}" style="width: ${pct}%"></div></div></div>`;
+        }).join('');
+      }
+
+      function renderReviewList() {
+        document.querySelectorAll('.review-filter-btn').forEach(btn => {
+          const active = btn.dataset.filter === activeReviewFilter;
+          btn.className = `review-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${active ? 'bg-cyan-500/15 border-cyan-500/60 text-cyan-200' : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'}`;
+        });
+        const items = lastResults.items.filter(i =>
+          activeReviewFilter === 'all' || (activeReviewFilter === 'flagged' ? i.flagged : i.status === activeReviewFilter));
+        const list = document.getElementById('resultsReviewList');
+        if (!items.length) {
+          list.innerHTML = '<div class="rounded-xl bg-slate-900 border border-slate-800 p-5 text-center text-sm text-slate-500">No hay preguntas en este filtro.</div>';
+          return;
+        }
+        const STATUS = {
+          correct: { label: 'Acertada', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+          incorrect: { label: 'Fallada', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
+          blank: { label: 'En blanco', cls: 'bg-slate-800 text-slate-300 border-slate-700' }
+        };
+        list.innerHTML = items.map(({ q, answer, status, flagged, number }) => {
+          const options = q.opciones.map((text, i) => {
+            let cls = 'bg-slate-950/60 border-slate-800 text-slate-400', tag = '';
+            if (i === q.correcta) { cls = 'bg-emerald-500/10 border-emerald-500/50 text-emerald-100'; tag = i === answer ? 'Tu respuesta · Correcta' : 'Correcta'; }
+            else if (i === answer) { cls = 'bg-rose-500/10 border-rose-500/50 text-rose-100'; tag = 'Tu respuesta'; }
+            return `<div class="flex items-start gap-3 rounded-xl border px-3.5 py-2.5 text-sm ${cls}"><span class="font-bold shrink-0">${OPTION_LETTERS[i]}</span><span class="flex-1">${formatTextWithCode(text)}</span>${tag ? `<span class="text-[11px] font-bold shrink-0">${tag}</span>` : ''}</div>`;
+          }).join('');
+          return `<article class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="px-2.5 py-1 rounded-lg border font-bold ${STATUS[status].cls}">#${number} · ${STATUS[status].label}</span>
+              <span class="px-2.5 py-1 rounded-lg border font-semibold ${DIFFICULTY_META[q.dificultad].pillClass}">${DIFFICULTY_META[q.dificultad].label}</span>
+              ${flagged ? '<span class="px-2.5 py-1 rounded-lg border font-semibold bg-amber-500/15 border-amber-500/40 text-amber-300">Dudosa</span>' : ''}
+              <span class="text-slate-500">${escapeHTML(q.bloque)}</span>
+            </div>
+            <h4 class="text-base font-bold text-white leading-snug">${formatTextWithCode(q.pregunta)}</h4>
+            <div class="space-y-2">${options}</div>
+            <p class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-sm text-slate-300 leading-relaxed"><strong class="text-cyan-300">Explicación:</strong> ${formatTextWithCode(q.explicacion)}</p>
+          </article>`;
+        }).join('');
+      }
+
+      function goToQuestion(index) {
+        if (!examState.active || index < 0 || index >= examState.questions.length) return;
+        examState.currentIndex = index;
+        renderCurrentQuestion(); renderQuestionMap();
+      }
+
+      function bindEvents() {
+        const on = (id, handler) => document.getElementById(id).addEventListener('click', handler);
+
+        on('btnHeaderHome', requestReturnHome);
+        on('btnExitToHome', requestReturnHome);
+
+        document.querySelectorAll('.config-btn').forEach(btn => btn.addEventListener('click', () => {
+          persistentState.config[btn.dataset.config] = btn.dataset.value;
+          savePersistentState();
+          renderHomeDashboard();
+        }));
+
+        on('btnStartFullExam', () => startExam('full'));
+        on('btnStartErrorsExam', () => startExam('errors'));
+        on('btnStartBlockExam', () => startExam('block'));
+        on('btnClearErrorPool', () => showModal({
+          title: '¿Vaciar la bolsa de errores?',
+          message: 'Se eliminarán todas las preguntas pendientes de repaso. El historial y las dominadas se conservan.',
+          confirmText: 'Vaciar', tone: 'rose',
+          onConfirm: () => { persistentState.errorIds = []; savePersistentState(); renderHomeDashboard(); }
+        }));
+        on('btnResetAllProgress', () => showModal({
+          title: '¿Reiniciar todo el progreso?',
+          message: 'Se borrarán el historial, los errores y las preguntas dominadas. Esta acción no se puede deshacer.',
+          confirmText: 'Borrar todo', tone: 'rose',
+          onConfirm: () => {
+            persistentState.errorIds = []; persistentState.masteredIds = []; persistentState.history = [];
+            savePersistentState(); renderHomeDashboard();
+          }
+        }));
+
+        on('btnPrevQuestion', () => goToQuestion(examState.currentIndex - 1));
+        on('btnNextQuestion', () => {
+          if (examState.currentIndex === examState.questions.length - 1) promptFinishExam();
+          else goToQuestion(examState.currentIndex + 1);
+        });
+        on('btnClearAnswer', clearCurrentAnswer);
+        on('btnToggleFlag', toggleCurrentFlag);
+        on('btnFinishExamTop', promptFinishExam);
+
+        on('btnResultsHome', requestReturnHome);
+        on('btnResultsRetrySame', () => startExam(lastResults.mode, lastResults.blockName));
+        on('btnResultsPracticeErrors', () => startExam('errors'));
+        document.querySelectorAll('.review-filter-btn').forEach(btn => btn.addEventListener('click', () => {
+          activeReviewFilter = btn.dataset.filter;
+          renderReviewList();
+        }));
+
+        on('modalCancelBtn', hideModal);
+        on('modalConfirmBtn', () => {
+          const callback = modalConfirmCallback;
+          hideModal();
+          if (callback) callback();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          if (!document.getElementById('customModal').classList.contains('hidden')) {
+            if (e.key === 'Escape') hideModal();
+            return;
+          }
+          if (currentView !== 'exam' || !examState.active) return;
+          const key = e.key.toLowerCase();
+          let option = ['1', '2', '3', '4'].indexOf(key);
+          if (option === -1) option = ['a', 'b', 'c', 'd'].indexOf(key);
+          if (option !== -1) selectOption(option);
+          else if (key === 'arrowleft') goToQuestion(examState.currentIndex - 1);
+          else if (key === 'arrowright') goToQuestion(examState.currentIndex + 1);
+          else if (key === 'm') toggleCurrentFlag();
+          else return;
+          e.preventDefault();
+        });
+      }
+
+      loadPersistentState();
+      bindEvents();
+      renderHomeDashboard();
+    })();
+  </script>
+</body>
+</html>
